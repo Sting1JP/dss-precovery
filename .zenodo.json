@@ -1,19 +1,50 @@
 {
   "upload_type": "software",
-  "title": "dss-precovery: Precovery of Known Distant Solar System Objects on Digitized Sky Survey Plates",
-  "version": "1.2.0",
+  "title": "dss-precovery: Precovery of Known Solar System Objects on Digitized Sky Survey Plates",
+  "version": "1.3.0",
   "creators": [
-    {"name": "Stinga, Stefano Ivan", "affiliation": "Independent researcher", "orcid": "0009-0005-3860-3944"}
+    {
+      "name": "Stinga, Stefano Ivan",
+      "affiliation": "Independent researcher",
+      "orcid": "0009-0005-3860-3944"
+    }
   ],
-  "description": "<p>A Python tool that looks for a known, slow-moving Solar System object on the Digitized Sky Survey scans of old photographic plates (POSS-I and UK Schmidt) and measures its positions. It finds the plates taken while the object was on them, refits each plate's astrometry to Gaia DR3, searches the JPL Horizons uncertainty region, rejects stars, plate flaws, known asteroids and comets (SkyBoT) and sources seen on plates from other dates (POSS-II included), and fits blended neighbors jointly. On POSS-I plates it measures magnitudes (Cousins R on red plates, Johnson B on blue ones) calibrated on Gaia DR3 stars, and it can write the report file for the Minor Planet Center (ADES PSV) with the positions marked reportable.</p><p>Version 1.2.0: magnitudes on POSS-I plates; the report file for the Minor Planet Center (ADES PSV).</p><p>Version 1.1.0: the known-object check uses SkyBoT, which covers the dates of the plates, so positions can now be marked reportable; a search can be run by object name; an error page from the DSS archive stops the run instead of reading as \"no plate here\".</p><p>The package includes an offline self-test, three known-answer tests (Quaoar on POSS-I plates, Quaoar and Eris on UK Schmidt plates) with their results, and D. Hill's POSS-I plate dates and clock corrections (doi:10.5281/zenodo.23549537). See README.md for installation, use and credits.</p><p>The code is under the MIT License. Hill's two tables are under CC BY 4.0 (LICENSE-TABLES.md).</p>",
+  "description": "<p>A Python tool that looks for a known Solar System object on the Digitized Sky Survey scans of old photographic plates (POSS-I and UK Schmidt) and measures its positions. In the star mode, for slow-moving objects, it finds the plates taken while the object was on them, refits each plate's astrometry to Gaia DR3, searches the JPL Horizons uncertainty region, rejects stars, plate flaws, known asteroids and comets (SkyBoT) and sources seen on plates from other dates (POSS-II included), and fits blended neighbors jointly. In the trail mode, for near-Earth asteroids, it fits the trailed images on a night's red and blue POSS-I plates, with errors from artificial trails placed on the same plate; it checks each target first (known objects nearby, earlier positions at the Minor Planet Center, the impact-risk lists) and tests each trail against the prediction, plates of other dates and the motion between the two plates. On POSS-I plates it measures magnitudes (Cousins R on red plates, Johnson B on blue ones) calibrated on Gaia DR3 stars, and it can write the report file for the Minor Planet Center (ADES PSV) with the positions marked reportable.</p><p>Version 1.3.0: the trail mode for near-Earth asteroids, with trail magnitudes and its own checks and report file; each POSS-I plate keeps its own clock (a blue plate's written start is used with no correction); plates are tied to Palomar's observing log; a crowded-field plate solution near the galactic plane (never reportable); plate solutions from fewer than 25 stars are not reportable; when ESA's Gaia archive does not answer, the same query goes to ARI Heidelberg's copy of Gaia DR3; stricter checks before a position is marked reportable (a plate of another date in the same band must show the place empty, the clock tables are checked, and the two plates of a night must agree).</p><p>Version 1.2.0: magnitudes on POSS-I plates; the report file for the Minor Planet Center (ADES PSV).</p><p>Version 1.1.0: the known-object check uses SkyBoT, which covers the dates of the plates, so positions can now be marked reportable; a search can be run by object name; an error page from the DSS archive stops the run instead of reading as \"no plate here\".</p><p>The package includes offline self-tests, three known-answer tests (Quaoar on POSS-I plates, Quaoar and Eris on UK Schmidt plates) with their results, D. Hill's POSS-I plate dates and clock corrections (doi:10.5281/zenodo.23549537), and Palomar's observing log of the plates as in Hill's repository. See README.md for installation, use and credits.</p><p>The code is under the MIT License. Hill's three tables are under CC BY 4.0 (LICENSE-TABLES.md).</p>",
   "access_right": "open",
   "license": "mit",
   "language": "eng",
-  "keywords": ["precovery", "astrometry", "Digitized Sky Survey", "POSS-I", "UK Schmidt", "photographic plates",
-               "trans-Neptunian objects", "Gaia DR3", "JPL Horizons", "SkyBoT", "photometry", "ADES", "Minor Planet Center"],
+  "keywords": [
+    "precovery",
+    "astrometry",
+    "Digitized Sky Survey",
+    "POSS-I",
+    "UK Schmidt",
+    "photographic plates",
+    "trans-Neptunian objects",
+    "near-Earth asteroids",
+    "trailed images",
+    "Gaia DR3",
+    "JPL Horizons",
+    "SkyBoT",
+    "photometry",
+    "ADES",
+    "Minor Planet Center"
+  ],
   "related_identifiers": [
-    {"identifier": "https://github.com/Sting1JP/dss-precovery/tree/v1.2.0", "relation": "isSupplementTo", "resource_type": "software"},
-    {"identifier": "10.5281/zenodo.23549537", "relation": "references", "resource_type": "software"},
-    {"identifier": "10.5270/esa-qa4lep3", "relation": "references", "resource_type": "dataset"}
+    {
+      "identifier": "https://github.com/Sting1JP/dss-precovery/tree/v1.3.0",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.23549537",
+      "relation": "references",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5270/esa-qa4lep3",
+      "relation": "references",
+      "resource_type": "dataset"
+    }
   ]
 }
