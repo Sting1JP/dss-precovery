@@ -1,5 +1,6 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
+ "rules": "2026-11-28c",
  "subject": "50000 Quaoar",
  "plates": [
   {
@@ -16,7 +17,7 @@
    "theta": -5.775,
    "pred_ra": 239.922482246,
    "pred_dec": -14.070899834,
-   "flag": "known-object check failed",
+   "flag": "known-object check failed; no plate of another date in this plate's band (ir) could show the candidate absent",
    "time_note": "UK Schmidt: header time read as MID-exposure (not marked reportable)",
    "reportable": false,
    "header_dateobs": "1994-04-20T16:41:00",
@@ -39,12 +40,21 @@
     60
    ],
    "scale_arcsec_px": 1.0082,
+   "plate_band": "ir",
+   "comparison_bands": {
+    "phase2_gsc1": "blue",
+    "poss1_blue": "blue",
+    "poss1_red": "red",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": "check failed: SkyBoT: query status ERROR SkyBoT comet conesearch -> Bad request: Epoch 2449463.195139 not available... (status: ?) (3 tries)",
    "band": null,
    "n_in_box": 24,
    "n_candidates": 1,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 2.474,
+   "rate_ra_arcsec_h": -2.366,
+   "rate_dec_arcsec_h": 0.724,
    "half_exposure_shift_arcsec": 1.86,
    "comparison_dates": [
     "phase2_gsc1 S655_03YK 1983-07-10 (noise 183)",
@@ -65,12 +75,13 @@
    "best_sig_ra": 0.207,
    "best_sig_dec": 0.231,
    "best_dist_sigma": 2.438,
-   "best_note": "",
+   "best_note": "not shown absent on any other-date plate in this plate's band",
    "best_band": null,
    "best_band_mag": null,
    "best_rms_mag": null,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   },
   {
@@ -110,17 +121,24 @@
     60
    ],
    "scale_arcsec_px": 1.6992,
+   "plate_band": "blue",
+   "comparison_bands": {
+    "poss1_blue": "blue",
+    "poss1_red": "red",
+    "poss2ukstu_ir": "ir",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": [],
    "known_objects": [
     {
      "name": "59996 1999 TZ",
-     "dra_arcsec": 67.89,
-     "ddec_arcsec": 22.42,
-     "V": 20.42,
-     "err_arcsec": 0.146,
+     "dra_arcsec": 67.72,
+     "ddec_arcsec": 22.46,
+     "V": 20.43,
+     "err_arcsec": 1.671,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      7.0454,
+      7.0455,
       -4.834
      ]
     },
@@ -138,10 +156,10 @@
     },
     {
      "name": "555639 2014 BU66",
-     "dra_arcsec": 52.48,
-     "ddec_arcsec": 154.47,
+     "dra_arcsec": 52.42,
+     "ddec_arcsec": 154.49,
      "V": 22.86,
-     "err_arcsec": 7.484,
+     "err_arcsec": 7.917,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       10.3296,
@@ -174,10 +192,10 @@
     },
     {
      "name": "19671 1999 RX151",
-     "dra_arcsec": -231.83,
-     "ddec_arcsec": 257.47,
+     "dra_arcsec": -231.95,
+     "ddec_arcsec": 257.5,
      "V": 18.31,
-     "err_arcsec": 0.835,
+     "err_arcsec": 0.351,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
       10.7663,
@@ -185,11 +203,11 @@
      ]
     },
     {
-     "name": "725442 2008 XM46",
-     "dra_arcsec": -364.43,
-     "ddec_arcsec": 111.39,
-     "V": 21.76,
-     "err_arcsec": 1.432,
+     "name": "725442 2008 XM40",
+     "dra_arcsec": -364.52,
+     "ddec_arcsec": 111.4,
+     "V": 21.73,
+     "err_arcsec": 3.747,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       15.7072,
@@ -258,10 +276,10 @@
     },
     {
      "name": "89351 2001 VB75",
-     "dra_arcsec": -333.43,
+     "dra_arcsec": -333.47,
      "ddec_arcsec": -295.59,
-     "V": 19.44,
-     "err_arcsec": 1.021,
+     "V": 19.43,
+     "err_arcsec": 0.407,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
       13.8957,
@@ -270,10 +288,10 @@
     },
     {
      "name": "459654 2013 KY3",
-     "dra_arcsec": -244.68,
-     "ddec_arcsec": 384.4,
+     "dra_arcsec": -244.63,
+     "ddec_arcsec": 384.38,
      "V": 21.3,
-     "err_arcsec": 2.955,
+     "err_arcsec": 1.371,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
       6.8117,
@@ -282,10 +300,10 @@
     },
     {
      "name": "40260 1999 CU98",
-     "dra_arcsec": 425.43,
+     "dra_arcsec": 425.41,
      "ddec_arcsec": 205.08,
      "V": 19.59,
-     "err_arcsec": 0.334,
+     "err_arcsec": 1.16,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       10.8414,
@@ -294,10 +312,10 @@
     },
     {
      "name": "488989 2005 UH382",
-     "dra_arcsec": -226.34,
-     "ddec_arcsec": 437.4,
-     "V": 21.18,
-     "err_arcsec": 0.2,
+     "dra_arcsec": -226.38,
+     "ddec_arcsec": 437.43,
+     "V": 21.19,
+     "err_arcsec": 0.341,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       6.7054,
@@ -330,10 +348,10 @@
     },
     {
      "name": "63698 2001 QK179",
-     "dra_arcsec": -269.5,
-     "ddec_arcsec": 554.67,
-     "V": 20.55,
-     "err_arcsec": 0.217,
+     "dra_arcsec": -269.58,
+     "ddec_arcsec": 554.7,
+     "V": 20.57,
+     "err_arcsec": 0.683,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       3.1295,
@@ -366,22 +384,22 @@
     },
     {
      "name": "35740 1999 GK24",
-     "dra_arcsec": -612.92,
-     "ddec_arcsec": -251.04,
-     "V": 18.95,
-     "err_arcsec": 0.806,
+     "dra_arcsec": -613.32,
+     "ddec_arcsec": -250.93,
+     "V": 18.94,
+     "err_arcsec": 1.869,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      30.5212,
+      30.5213,
       -15.815
      ]
     },
     {
      "name": "252409 2001 TN93",
-     "dra_arcsec": 603.38,
+     "dra_arcsec": 603.26,
      "ddec_arcsec": 288.6,
-     "V": 21.06,
-     "err_arcsec": 0.102,
+     "V": 21.09,
+     "err_arcsec": 0.085,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
       11.0088,
@@ -394,8 +412,8 @@
      "name": "50000 Quaoar",
      "dra_arcsec": -0.36,
      "ddec_arcsec": 0.17,
-     "V": 19.0,
-     "err_arcsec": 0.376,
+     "V": 19.01,
+     "err_arcsec": 2.199,
      "cls": "KBO>Classical>Main",
      "rate_arcsec_h": [
       -0.6835,
@@ -408,6 +426,8 @@
    "n_candidates": 3,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 0.684,
+   "rate_ra_arcsec_h": -0.684,
+   "rate_dec_arcsec_h": -0.022,
    "half_exposure_shift_arcsec": 0.34,
    "comparison_dates": [
     "poss1_blue XO742_A3RX 1954-04-02 (noise 361)",
@@ -432,6 +452,7 @@
    "best_rms_mag": null,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   }
  ],
@@ -489,7 +510,7 @@
     ],
     "dist_sigma": 690.671,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 324.87,
@@ -543,7 +564,7 @@
     ],
     "dist_sigma": 1814.292,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 315.58,
@@ -597,7 +618,7 @@
     ],
     "dist_sigma": 439.209,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 335.05,
@@ -651,7 +672,7 @@
     ],
     "dist_sigma": 1499.82,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 298.22,
@@ -705,7 +726,7 @@
     ],
     "dist_sigma": 989.734,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 254.22,
@@ -759,7 +780,7 @@
     ],
     "dist_sigma": 512.408,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 348.66,
@@ -813,7 +834,7 @@
     ],
     "dist_sigma": 1357.979,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 305.53,
@@ -877,7 +898,7 @@
     "amp_one_source": 12435.64000254384,
     "dist_sigma": 596.881,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "blended: fitted jointly with a source 6.5\" away; not shown absent on any other-date plate"
+    "note": "blended: fitted jointly with a source 6.5\" away; not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 303.55,
@@ -941,7 +962,7 @@
     "amp_one_source": 7165.325130560886,
     "dist_sigma": 172.811,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "blended: fitted jointly with a source 6.5\" away; not shown absent on any other-date plate"
+    "note": "blended: fitted jointly with a source 6.5\" away; not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 320.86,
@@ -995,7 +1016,7 @@
     ],
     "dist_sigma": 131.833,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss2ukstu_red 1992-06-05)",
-    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate"
+    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 298.06,
@@ -1065,7 +1086,7 @@
      ]
     },
     "rejected": "",
-    "note": ""
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 324.48,
@@ -1119,7 +1140,7 @@
     ],
     "dist_sigma": 340.266,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 266.74,
@@ -1173,7 +1194,7 @@
     ],
     "dist_sigma": 476.002,
     "rejected": "Gaia star; static (present on poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 357.89,
@@ -1227,7 +1248,7 @@
     ],
     "dist_sigma": 568.912,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": ""
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 277.24,
@@ -1291,7 +1312,7 @@
     "amp_one_source": 2542.087778802288,
     "dist_sigma": 272.214,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "blended: fitted jointly with a source 4.7\" away; not shown absent on any other-date plate"
+    "note": "blended: fitted jointly with a source 4.7\" away; not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 274.01,
@@ -1355,7 +1376,7 @@
     "amp_one_source": null,
     "dist_sigma": 332.833,
     "rejected": "Gaia star; static (present on poss2ukstu_red 1992-06-05)",
-    "note": "blended: fitted jointly with a source 4.7\" away"
+    "note": "blended: fitted jointly with a source 4.7\" away; not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 297.62,
@@ -1425,7 +1446,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-07-10, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 352.42,
@@ -1479,7 +1500,7 @@
     ],
     "dist_sigma": 599.607,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 272.2,
@@ -1533,7 +1554,7 @@
     ],
     "dist_sigma": 318.089,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 299.12,
@@ -1587,7 +1608,7 @@
     ],
     "dist_sigma": 438.261,
     "rejected": "Gaia star; static (present on poss2ukstu_red 1992-06-05)",
-    "note": ""
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 241.9,
@@ -1657,7 +1678,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-07-10, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 346.82,
@@ -1711,7 +1732,7 @@
     ],
     "dist_sigma": 1984.88,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 297.82,
@@ -1765,7 +1786,7 @@
     ],
     "dist_sigma": 2074.209,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_blue 1954-04-08, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 266.71,
@@ -1829,7 +1850,7 @@
     "amp_one_source": 1585.7433993565585,
     "dist_sigma": 636.333,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-07-10, poss1_red 1954-04-08, poss2ukstu_red 1992-06-05)",
-    "note": "blended: fitted jointly with a source 6.9\" away"
+    "note": "blended: fitted jointly with a source 6.9\" away; not shown absent on any other-date plate in this plate's band"
    }
   ],
   "phase2_gsc1_S724_017A": [
@@ -1901,7 +1922,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 158.31,
@@ -1971,7 +1992,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 195.44,
@@ -2025,7 +2046,7 @@
     ],
     "dist_sigma": 131.342,
     "rejected": "Gaia star; static (present on poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 176.54,
@@ -2149,7 +2170,7 @@
     ],
     "dist_sigma": 260.929,
     "rejected": "Gaia star; static (present on poss1_blue 1954-04-02, poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 160.7,
@@ -2203,7 +2224,7 @@
     ],
     "dist_sigma": 174.453,
     "rejected": "Gaia star; static (present on poss1_blue 1954-04-02, poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 203.43,
@@ -2257,7 +2278,7 @@
     ],
     "dist_sigma": 155.073,
     "rejected": "Gaia star; static (present on poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 159.81,
@@ -2311,7 +2332,7 @@
     ],
     "dist_sigma": 143.55,
     "rejected": "Gaia star; static (present on poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate"
+    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 178.53,
@@ -2365,7 +2386,7 @@
     ],
     "dist_sigma": 153.164,
     "rejected": "Gaia star; static (present on poss1_blue 1954-04-02, poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 151.21,
@@ -2419,7 +2440,7 @@
     ],
     "dist_sigma": 186.122,
     "rejected": "Gaia star; static (present on poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 203.13,
@@ -2473,7 +2494,7 @@
     ],
     "dist_sigma": 283.856,
     "rejected": "Gaia star; static (present on poss1_blue 1954-04-02, poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 154.66,
@@ -2527,7 +2548,7 @@
     ],
     "dist_sigma": 268.698,
     "rejected": "Gaia star",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    },
    {
     "x": 191.96,
@@ -2597,8 +2618,11 @@
      ]
     },
     "rejected": "static (present on poss1_red 1954-04-02, poss2ukstu_ir 1993-07-22, poss2ukstu_red 1996-03-25)",
-    "note": "not shown absent on any other-date plate"
+    "note": "not shown absent on any other-date plate in this plate's band"
    }
   ]
+ },
+ "gaia_answers": {
+  "ARI": 2
  }
 }

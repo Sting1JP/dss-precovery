@@ -151,6 +151,56 @@ def _finite(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+def _ra_text(ra):
+    """RA in degrees with six decimals, in [0, 360): a value that would round to 360.000000 is written 0.000000"""
+    t = "%.6f" % (float(ra) % 360.0)
+    return "0.000000" if t == "360.000000" else t
+
+
+def _dec_text(dec):
+    """Dec in degrees with six decimals; a value that would round to -0.000000 is written 0.000000"""
+    t = "%.6f" % float(dec)
+    return "0.000000" if t == "-0.000000" else t
+
+
+def _rms_text(v):
+    """a position error with two decimals, at least 0.01 (0.00 is not a valid error)"""
+    return "%.2f" % max(float(v), 0.01)
+
+
+def _offset(r):
+    """a plate's offset from the prediction at its own time (arcsec east, north): from the position and the prediction
+    when the row has both, else the row's own best_dra, best_ddec; None without either"""
+    if all(_finite(r.get(k)) for k in ("best_ra", "best_dec", "pred_ra", "pred_dec")):
+        return (((r["best_ra"] - r["pred_ra"] + 180.0) % 360.0 - 180.0) * math.cos(math.radians(r["pred_dec"])) * 3600.0,
+                (r["best_dec"] - r["pred_dec"]) * 3600.0)
+    if _finite(r.get("best_dra")) and _finite(r.get("best_ddec")):
+        return r["best_dra"], r["best_ddec"]
+    return None
+
+
+def pair_disagreement(a, b):
+    """None when two positions of one night agree, else the reason. Each plate's offset from the prediction at its own
+    time (_offset) takes the motion out, and the prediction's own error is common to both, so the two
+    offsets must agree within 3 times the plates' combined errors, in RA and in Dec. Each plate's clock adds its
+    uncertainty times the object's rate on that axis (rate_ra_arcsec_h, rate_dec_arcsec_h), so nothing across the
+    motion; a row without them gets no clock term. Rows without these values (the
+    trail mode's, which has its own same-night test) are not compared."""
+    oa, ob = _offset(a), _offset(b)
+    if oa is None or ob is None or not all(_finite(x.get(k)) for x in (a, b) for k in ("best_sig_ra", "best_sig_dec")):
+        return None
+    d_ra, d_dec = ob[0] - oa[0], ob[1] - oa[1]
+    def clock(key):   # arcsec on one axis: rate ("/h) / 60 x clock sigma (min), the two plates in quadrature
+        return math.hypot(*[x[key] / 60.0 * x["clock_sigma_min"] if _finite(x.get(key)) and _finite(x.get("clock_sigma_min"))
+                            else 0.0 for x in (a, b)])
+    s_ra = math.sqrt(a["best_sig_ra"] ** 2 + b["best_sig_ra"] ** 2 + clock("rate_ra_arcsec_h") ** 2)
+    s_dec = math.sqrt(a["best_sig_dec"] ** 2 + b["best_sig_dec"] ** 2 + clock("rate_dec_arcsec_h") ** 2)
+    if abs(d_ra) > 3.0 * s_ra or abs(d_dec) > 3.0 * s_dec:
+        return ("the positions that night disagree: %+.2f\" in RA and %+.2f\" in Dec between the plates, after the "
+                "predicted motion (3 sigma: %.2f\", %.2f\")" % (d_ra, d_dec, 3.0 * s_ra, 3.0 * s_dec))
+    return None
+
+
 def plate_row(r, perm, prov):
     """one report row (dict of column -> text) from a measured plate (a row of results.json). Read: mpc, mid (the
     time of the position: mid-exposure), best_ra, best_dec, best_sig_ra (RA cos Dec), best_sig_dec, best_rms_corr
@@ -162,8 +212,8 @@ def plate_row(r, perm, prov):
     emul = str(r.get("emulsion", "") or ("103aE" if region.startswith("XE") else "103aO"))
     rt = rms_time(r)
     return dict(permID=perm, provID=prov, mode="PHO", stn=str(r["mpc"]), obsTime=obs_time(r["mid"]),
-                ra="%.6f" % r["best_ra"], dec="%.6f" % r["best_dec"], rmsRA="%.2f" % r["best_sig_ra"],
-                rmsDec="%.2f" % r["best_sig_dec"],
+                ra=_ra_text(r["best_ra"]), dec=_dec_text(r["best_dec"]), rmsRA=_rms_text(r["best_sig_ra"]),
+                rmsDec=_rms_text(r["best_sig_dec"]),
                 rmsCorr=("%.3f" % r["best_rms_corr"]) if _finite(r.get("best_rms_corr")) else "",
                 mag=("%.1f" % mag) if has_mag else "",
                 rmsMag=("%.1f" % r["best_rms_mag"]) if has_mag else "", band=r.get("best_band", "") if has_mag else "",
@@ -173,9 +223,18 @@ def plate_row(r, perm, prov):
 
 def select_rows(plates, require_pair=False):
     """(rows to write, held back): the reportable plates with one candidate, grouped by night; a night with a single
-    position is held back, and with require_pair a night without both a red (XE) and a blue (XO) plate too.
+    position is held back, and with require_pair a night without both a red (XE) and a blue (XO) plate too. A night
+    whose positions disagree with each other (pair_disagreement) is held back whole.
     held_back entries are (plate dict, reason)."""
-    rep = [r for r in plates if r.get("status") == "ok" and r.get("reportable") is True and "best_ra" in r]
+    rep, seen, held = [], set(), []
+    for r in plates:   # a plate listed twice counts once; a row without a position is not a position
+        if r.get("status") == "ok" and r.get("reportable") is True and _finite(r.get("best_ra")) and _finite(r.get("best_dec")) \
+                and r.get("plate", id(r)) not in seen:
+            seen.add(r.get("plate", id(r)))
+            if _finite(r.get("best_sig_ra")) and _finite(r.get("best_sig_dec")):
+                rep.append(r)
+            else:
+                held.append((r, "its position error is not a number"))
     rep.sort(key=lambda r: r["mid"])
     by_night = {}
     for r in rep:
@@ -183,7 +242,7 @@ def select_rows(plates, require_pair=False):
         night = (dt.datetime.fromisoformat(r["mid"][:26]) - dt.timedelta(hours=start)).date()
         by_night.setdefault((str(r.get("mpc")), night), []).append(r)
     nights = [by_night[k] for k in sorted(by_night, key=lambda k: by_night[k][0]["mid"])]
-    keep, held = [], []
+    keep = []
     for n in nights:
         regions = set(str(r.get("region", ""))[:2] for r in n)
         if len(n) < 2:
@@ -191,7 +250,11 @@ def select_rows(plates, require_pair=False):
         elif require_pair and not {"XE", "XO"} <= regions:
             held += [(r, "no red and blue pair that night") for r in n]
         else:
-            keep += n
+            why = [w for i, a in enumerate(n) for b in n[i + 1:] for w in [pair_disagreement(a, b)] if w]
+            if why:
+                held += [(r, why[0]) for r in n]
+            else:
+                keep += n
     return keep, held
 
 

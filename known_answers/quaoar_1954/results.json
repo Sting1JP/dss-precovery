@@ -1,10 +1,11 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
+ "rules": "2026-11-28c",
  "subject": "50000 Quaoar",
  "plates": [
   {
    "plate": "poss1_red_XE675_0DGY",
-   "mid": "1954-05-25T04:31:54",
+   "mid": "1954-05-25T04:31:42",
    "exp_min": 45.0,
    "site": "675",
    "mpc": "261",
@@ -14,8 +15,8 @@
    "smaa": 1.635,
    "smia": 0.041,
    "theta": -14.823,
-   "pred_ra": 190.355485948,
-   "pred_dec": -3.962120832,
+   "pred_ra": 190.35548727,
+   "pred_dec": -3.962121424,
    "flag": "",
    "time_note": "POSS-I: hours+hundredths, start, clock -0.80 min (survey median); date +1 d from Hill 2026 (Palomar log)",
    "reportable": true,
@@ -25,7 +26,7 @@
    "label": "E1066",
    "emulsion": "103aE",
    "clock_min": -0.8,
-   "clock_source": "survey median of Hill 2026",
+   "clock_source": "survey median",
    "clock_from_partner": false,
    "target_name": "50000 Quaoar (2002 LM60)",
    "uncertainty_source": "Horizons 3-sigma ellipse",
@@ -39,296 +40,338 @@
     138
    ],
    "scale_arcsec_px": 1.6998,
+   "plate_band": "red",
+   "comparison_bands": {
+    "phase2_gsc1": "blue",
+    "poss2ukstu_ir": "ir",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": [
     "409671 2005 YY236"
    ],
    "known_objects": [
     {
      "name": "409671 2005 YY236",
-     "dra_arcsec": -27.86,
-     "ddec_arcsec": 1.87,
-     "V": 21.51,
-     "err_arcsec": 0.427,
+     "dra_arcsec": -27.91,
+     "ddec_arcsec": 1.88,
+     "V": 21.5,
+     "err_arcsec": 1.99,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -0.0715,
+      -0.0717,
       0.977
      ]
     },
     {
      "name": "2008 UX294",
-     "dra_arcsec": 91.66,
-     "ddec_arcsec": 248.21,
-     "V": 22.57,
-     "err_arcsec": 13.986,
+     "dra_arcsec": 91.83,
+     "ddec_arcsec": 248.14,
+     "V": 22.52,
+     "err_arcsec": 15.476,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -8.5744,
+      -8.5746,
       -2.665
      ]
     },
     {
-     "name": "100483 NAOJ",
-     "dra_arcsec": 53.72,
-     "ddec_arcsec": 321.82,
-     "V": 20.99,
-     "err_arcsec": 0.707,
-     "cls": "MB>Middle",
-     "rate_arcsec_h": [
-      -7.2693,
-      -0.064
-     ]
-    },
-    {
      "name": "162052 1996 TB10",
-     "dra_arcsec": -273.75,
-     "ddec_arcsec": 179.0,
+     "dra_arcsec": -271.83,
+     "ddec_arcsec": 178.27,
      "V": 21.02,
-     "err_arcsec": 1.349,
+     "err_arcsec": 1.351,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -7.0392,
+      -7.0399,
       3.489
      ]
     },
     {
-     "name": "616346 2005 TH180",
-     "dra_arcsec": 293.2,
-     "ddec_arcsec": -162.04,
-     "V": 22.0,
-     "err_arcsec": 1.888,
+     "name": "100483 NAOJ",
+     "dra_arcsec": 53.93,
+     "ddec_arcsec": 321.73,
+     "V": 20.99,
+     "err_arcsec": 0.331,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -9.7031,
+      -7.2695,
+      -0.064
+     ]
+    },
+    {
+     "name": "616346 2005 TH180",
+     "dra_arcsec": 293.37,
+     "ddec_arcsec": -162.12,
+     "V": 21.98,
+     "err_arcsec": 0.605,
+     "cls": "MB>Middle",
+     "rate_arcsec_h": [
+      -9.7033,
       -2.582
      ]
     },
     {
      "name": "19798 2000 RP51",
-     "dra_arcsec": 170.11,
-     "ddec_arcsec": 323.2,
+     "dra_arcsec": 170.16,
+     "ddec_arcsec": 323.18,
      "V": 19.35,
-     "err_arcsec": 2.12,
+     "err_arcsec": 1.69,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -5.2371,
+      -5.2373,
       0.518
      ]
     },
     {
      "name": "426529 2013 RX58",
-     "dra_arcsec": -287.3,
-     "ddec_arcsec": 282.05,
-     "V": 21.74,
-     "err_arcsec": 6.603,
+     "dra_arcsec": -287.52,
+     "ddec_arcsec": 282.08,
+     "V": 21.76,
+     "err_arcsec": 7.522,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.5918,
-      5.721
+      -3.5919,
+      5.72
      ]
     },
     {
      "name": "2014 HM307",
-     "dra_arcsec": -155.71,
-     "ddec_arcsec": 376.48,
-     "V": 22.0,
-     "err_arcsec": 1.715,
+     "dra_arcsec": -156.96,
+     "ddec_arcsec": 376.89,
+     "V": 22.32,
+     "err_arcsec": 2.889,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      0.4752,
+      0.4754,
       3.337
      ]
     },
     {
      "name": "2014 SM98",
-     "dra_arcsec": 377.65,
-     "ddec_arcsec": 282.57,
+     "dra_arcsec": 377.66,
+     "ddec_arcsec": 282.56,
      "V": 22.93,
      "err_arcsec": 54895100.0,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -5.6002,
+      -5.6003,
       2.886
      ]
     },
     {
      "name": "2008 SL202",
-     "dra_arcsec": -362.98,
-     "ddec_arcsec": -329.26,
-     "V": 23.27,
-     "err_arcsec": 10.983,
+     "dra_arcsec": -362.18,
+     "ddec_arcsec": -329.96,
+     "V": 23.26,
+     "err_arcsec": 6.695,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -12.1793,
+      -12.1795,
       -2.429
      ]
     },
     {
-     "name": "2013 HW113",
+     "name": "799316 2013 HW113",
      "dra_arcsec": 290.97,
-     "ddec_arcsec": -403.61,
-     "V": 22.51,
-     "err_arcsec": 3.853,
+     "ddec_arcsec": -403.62,
+     "V": 22.63,
+     "err_arcsec": 6.205,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -1.3205,
+      -1.3206,
       2.99
      ]
     },
     {
      "name": "2016 JZ82",
      "dra_arcsec": -359.64,
-     "ddec_arcsec": -372.16,
+     "ddec_arcsec": -372.19,
      "V": 22.79,
      "err_arcsec": 1.814,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.9253,
+      -3.9255,
       9.263
      ]
     },
     {
      "name": "2008 XW11",
-     "dra_arcsec": 140.34,
-     "ddec_arcsec": -516.43,
-     "V": 23.38,
-     "err_arcsec": 597.692,
+     "dra_arcsec": 145.95,
+     "ddec_arcsec": -519.41,
+     "V": 23.49,
+     "err_arcsec": 10.588,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -8.5794,
-      0.249
+      -8.5808,
+      0.25
      ]
     },
     {
      "name": "282422 2003 UF322",
-     "dra_arcsec": -318.14,
-     "ddec_arcsec": 446.12,
-     "V": 21.42,
-     "err_arcsec": 1.966,
+     "dra_arcsec": -318.13,
+     "ddec_arcsec": 446.11,
+     "V": 21.43,
+     "err_arcsec": 0.649,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -2.1688,
+      -2.1689,
       5.309
      ]
     },
     {
      "name": "188024 2001 UO71",
-     "dra_arcsec": -346.48,
-     "ddec_arcsec": -445.04,
-     "V": 20.64,
-     "err_arcsec": 3.869,
+     "dra_arcsec": -346.76,
+     "ddec_arcsec": -445.01,
+     "V": 20.63,
+     "err_arcsec": 4.467,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -1.7945,
+      -1.7946,
       9.184
      ]
     },
     {
      "name": "220120 2002 TU52",
-     "dra_arcsec": -618.08,
-     "ddec_arcsec": -15.92,
+     "dra_arcsec": -617.3,
+     "ddec_arcsec": -16.18,
      "V": 21.8,
-     "err_arcsec": 0.867,
+     "err_arcsec": 0.212,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -6.394,
+      -6.3944,
       5.225
      ]
     },
     {
+     "name": "2013 HN95",
+     "dra_arcsec": -604.61,
+     "ddec_arcsec": 125.62,
+     "V": 22.91,
+     "err_arcsec": 22.072,
+     "cls": "MB>Outer",
+     "rate_arcsec_h": [
+      -3.1379,
+      7.173
+     ]
+    },
+    {
      "name": "79378 1997 FF1",
-     "dra_arcsec": 37.9,
-     "ddec_arcsec": -618.46,
-     "V": 18.88,
-     "err_arcsec": 1.188,
+     "dra_arcsec": 37.11,
+     "ddec_arcsec": -618.02,
+     "V": 18.9,
+     "err_arcsec": 0.638,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      2.3116,
+      2.3117,
       -8.0
      ]
     },
     {
      "name": "2021 CZ16",
-     "dra_arcsec": -497.01,
-     "ddec_arcsec": 402.11,
+     "dra_arcsec": -497.04,
+     "ddec_arcsec": 402.15,
      "V": 22.26,
      "err_arcsec": 10.797,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      5.9541,
+      5.9539,
       -10.357
      ]
     },
     {
      "name": "133710 2003 UJ247",
-     "dra_arcsec": -262.48,
-     "ddec_arcsec": 595.97,
+     "dra_arcsec": -262.57,
+     "ddec_arcsec": 596.02,
      "V": 21.17,
-     "err_arcsec": 2.843,
+     "err_arcsec": 1.492,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -4.5891,
+      -4.5892,
       1.097
      ]
     },
     {
+     "name": "2016 WE58",
+     "dra_arcsec": -157.55,
+     "ddec_arcsec": 653.14,
+     "V": 34.17,
+     "err_arcsec": 833735.5,
+     "cls": "NEA>Apollo",
+     "rate_arcsec_h": [
+      -15.9846,
+      5.167
+     ]
+    },
+    {
      "name": "166742 2002 TO297",
-     "dra_arcsec": 91.45,
-     "ddec_arcsec": -683.98,
-     "V": 20.37,
-     "err_arcsec": 0.389,
+     "dra_arcsec": 91.43,
+     "ddec_arcsec": -683.95,
+     "V": 20.38,
+     "err_arcsec": 0.026,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -6.7735,
+      -6.7736,
       -0.79
      ]
     },
     {
      "name": "2006 TH144",
-     "dra_arcsec": 701.21,
-     "ddec_arcsec": 55.05,
-     "V": 23.41,
-     "err_arcsec": 13.203,
+     "dra_arcsec": 700.04,
+     "ddec_arcsec": 55.74,
+     "V": 23.39,
+     "err_arcsec": 7.389,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -9.1901,
+      -9.19,
       -1.178
      ]
     },
     {
      "name": "2015 RE288",
-     "dra_arcsec": -367.77,
+     "dra_arcsec": -367.75,
      "ddec_arcsec": -643.36,
      "V": 23.3,
      "err_arcsec": 3.804,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -7.9704,
+      -7.9706,
       1.351
      ]
     },
     {
      "name": "2021 UN56",
-     "dra_arcsec": -260.61,
-     "ddec_arcsec": -701.61,
+     "dra_arcsec": -260.6,
+     "ddec_arcsec": -701.64,
      "V": 23.14,
      "err_arcsec": 279125.5,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.7562,
+      -3.7564,
       9.958
      ]
     },
     {
      "name": "462319 2008 HA21",
-     "dra_arcsec": -385.23,
-     "ddec_arcsec": 676.54,
-     "V": 20.77,
-     "err_arcsec": 3.808,
+     "dra_arcsec": -383.0,
+     "ddec_arcsec": 676.18,
+     "V": 20.72,
+     "err_arcsec": 7.612,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      12.9444,
+      12.9434,
       15.638
+     ]
+    },
+    {
+     "name": "2015 FZ509",
+     "dra_arcsec": 741.0,
+     "ddec_arcsec": -259.17,
+     "V": 23.6,
+     "err_arcsec": 9179175.0,
+     "cls": "MB>Outer",
+     "rate_arcsec_h": [
+      -2.4599,
+      0.795
      ]
     }
    ],
@@ -337,8 +380,8 @@
      "name": "50000 Quaoar",
      "dra_arcsec": -0.57,
      "ddec_arcsec": 0.27,
-     "V": 19.04,
-     "err_arcsec": 3.637,
+     "V": 19.03,
+     "err_arcsec": 0.608,
      "cls": "KBO>Classical>Main",
      "rate_arcsec_h": [
       -1.4334,
@@ -361,6 +404,8 @@
    "n_candidates": 12,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 1.571,
+   "rate_ra_arcsec_h": -1.433,
+   "rate_dec_arcsec_h": 0.644,
    "half_exposure_shift_arcsec": 0.59,
    "comparison_dates": [
     "phase2_gsc1 S789_024P 1983-04-17 (noise 235)",
@@ -372,26 +417,27 @@
     "poss1_blue XO675_A3Q4 (the POSS-I partner plate of this field, same night)",
     "poss2ukstu_blue: the same plate S789_024P as phase2_gsc1; counted once"
    ],
-   "best_ra": 190.35558248383734,
-   "best_dec": -3.962122623320051,
-   "best_dra": 0.35,
-   "best_ddec": -0.01,
+   "best_ra": 190.35558248383796,
+   "best_dec": -3.9621226233187845,
+   "best_dra": 0.34,
+   "best_ddec": -0.0,
    "best_mag": 19.42,
    "best_snr": 9.0,
    "best_sig_ra": 0.323,
    "best_sig_dec": 0.32,
-   "best_dist_sigma": 0.592,
+   "best_dist_sigma": 0.585,
    "best_note": "",
    "best_band": "Rc",
    "best_band_mag": 18.932833150842445,
    "best_rms_mag": 0.3,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   },
   {
    "plate": "poss1_red_XE676_0DGZ",
-   "mid": "1956-05-08T05:25:54",
+   "mid": "1956-05-08T05:25:42",
    "exp_min": 45.0,
    "site": "675",
    "mpc": "261",
@@ -401,8 +447,8 @@
    "smaa": 1.554,
    "smia": 0.041,
    "theta": -14.595,
-   "pred_ra": 192.882078707,
-   "pred_dec": -4.670700905,
+   "pred_ra": 192.882080674,
+   "pred_dec": -4.670701756,
    "flag": "",
    "time_note": "POSS-I: hours+hundredths, start, clock -0.80 min (survey median); date +1 d from Hill 2026 (Palomar log)",
    "reportable": true,
@@ -412,7 +458,7 @@
    "label": "E1600",
    "emulsion": "103aE",
    "clock_min": -0.8,
-   "clock_source": "survey median of Hill 2026",
+   "clock_source": "survey median",
    "clock_from_partner": false,
    "target_name": "50000 Quaoar (2002 LM60)",
    "uncertainty_source": "Horizons 3-sigma ellipse",
@@ -426,24 +472,30 @@
     138
    ],
    "scale_arcsec_px": 1.7001,
+   "plate_band": "red",
+   "comparison_bands": {
+    "phase2_gsc1": "blue",
+    "poss2ukstu_ir": "ir",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": [],
    "known_objects": [
     {
      "name": "2023 AH4",
-     "dra_arcsec": -168.6,
-     "ddec_arcsec": 16.03,
+     "dra_arcsec": -168.56,
+     "ddec_arcsec": 15.98,
      "V": 23.45,
      "err_arcsec": 75580.55,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -16.1257,
+      -16.1258,
       13.617
      ]
     },
     {
      "name": "478069 2011 UA7",
-     "dra_arcsec": 98.59,
-     "ddec_arcsec": -155.99,
+     "dra_arcsec": 98.65,
+     "ddec_arcsec": -156.01,
      "V": 22.46,
      "err_arcsec": 2.325,
      "cls": "MB>Outer",
@@ -454,68 +506,68 @@
     },
     {
      "name": "2020 QK39",
-     "dra_arcsec": 10.67,
+     "dra_arcsec": 10.75,
      "ddec_arcsec": 249.32,
      "V": 22.27,
      "err_arcsec": 4.002,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -24.8907,
+      -24.8908,
       2.222
      ]
     },
     {
      "name": "603303 2015 BV294",
-     "dra_arcsec": 228.34,
-     "ddec_arcsec": 168.42,
+     "dra_arcsec": 228.4,
+     "ddec_arcsec": 168.37,
      "V": 22.15,
      "err_arcsec": 1.179,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -20.353,
+      -20.3531,
       16.366
      ]
     },
     {
      "name": "2017 SO",
-     "dra_arcsec": -266.49,
+     "dra_arcsec": -266.42,
      "ddec_arcsec": -112.43,
      "V": 23.44,
      "err_arcsec": 417508.5,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -24.5879,
+      -24.588,
       0.332
      ]
     },
     {
      "name": "2019 VG3",
-     "dra_arcsec": 241.3,
-     "ddec_arcsec": 199.4,
+     "dra_arcsec": 241.37,
+     "ddec_arcsec": 199.38,
      "V": 33.9,
      "err_arcsec": 1677534.5,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -24.0716,
+      -24.0717,
       8.833
      ]
     },
     {
      "name": "494902 2008 UO213",
-     "dra_arcsec": -69.19,
-     "ddec_arcsec": 327.47,
+     "dra_arcsec": -69.13,
+     "ddec_arcsec": 327.46,
      "V": 22.17,
      "err_arcsec": 6.057,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -19.6117,
+      -19.6118,
       4.356
      ]
     },
     {
      "name": "2015 FG506",
-     "dra_arcsec": 163.23,
-     "ddec_arcsec": 349.99,
+     "dra_arcsec": 163.29,
+     "ddec_arcsec": 349.97,
      "V": 24.5,
      "err_arcsec": 1510231.5,
      "cls": "MB>Middle",
@@ -526,56 +578,56 @@
     },
     {
      "name": "547300 2010 JN155",
-     "dra_arcsec": 35.73,
-     "ddec_arcsec": -486.33,
+     "dra_arcsec": 35.77,
+     "ddec_arcsec": -486.36,
      "V": 21.2,
      "err_arcsec": 1.592,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -14.3444,
+      -14.3445,
       9.841
      ]
     },
     {
      "name": "2008 TB82",
-     "dra_arcsec": 101.56,
-     "ddec_arcsec": -496.41,
+     "dra_arcsec": 101.63,
+     "ddec_arcsec": -496.43,
      "V": 24.0,
      "err_arcsec": 347.307,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -21.5201,
+      -21.5202,
       8.858
      ]
     },
     {
      "name": "215483 2002 TA33",
-     "dra_arcsec": 416.12,
-     "ddec_arcsec": -379.63,
+     "dra_arcsec": 416.18,
+     "ddec_arcsec": -379.65,
      "V": 21.0,
      "err_arcsec": 0.082,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -21.4675,
+      -21.4676,
       5.788
      ]
     },
     {
      "name": "2001 SP263",
-     "dra_arcsec": 111.8,
-     "ddec_arcsec": 594.2,
+     "dra_arcsec": 111.89,
+     "ddec_arcsec": 594.17,
      "V": 30.21,
      "err_arcsec": 11645240.0,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -27.1904,
+      -27.1905,
       11.134
      ]
     },
     {
      "name": "2015 VX97",
-     "dra_arcsec": 603.65,
-     "ddec_arcsec": 183.8,
+     "dra_arcsec": 603.71,
+     "ddec_arcsec": 183.78,
      "V": 23.65,
      "err_arcsec": 1.317,
      "cls": "MB>Inner",
@@ -586,7 +638,7 @@
     },
     {
      "name": "2017 QQ76",
-     "dra_arcsec": -620.72,
+     "dra_arcsec": -620.65,
      "ddec_arcsec": -158.1,
      "V": 23.84,
      "err_arcsec": 11.808,
@@ -598,44 +650,44 @@
     },
     {
      "name": "2022 TY7",
-     "dra_arcsec": -164.41,
-     "ddec_arcsec": 627.28,
+     "dra_arcsec": -164.33,
+     "ddec_arcsec": 627.26,
      "V": 23.41,
      "err_arcsec": 25.241,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -26.8144,
-      5.111
+      -26.8145,
+      5.11
      ]
     },
     {
      "name": "265668 2005 UQ37",
-     "dra_arcsec": -375.12,
-     "ddec_arcsec": -539.3,
+     "dra_arcsec": -375.06,
+     "ddec_arcsec": -539.33,
      "V": 21.47,
      "err_arcsec": 1.651,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -19.2154,
+      -19.2155,
       8.625
      ]
     },
     {
      "name": "649311 2011 CY87",
-     "dra_arcsec": 671.75,
-     "ddec_arcsec": 175.86,
+     "dra_arcsec": 671.79,
+     "ddec_arcsec": 175.84,
      "V": 21.68,
      "err_arcsec": 0.468,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -15.1638,
+      -15.1639,
       7.999
      ]
     },
     {
      "name": "382904 2004 RT81",
-     "dra_arcsec": -517.41,
-     "ddec_arcsec": -572.89,
+     "dra_arcsec": -517.35,
+     "ddec_arcsec": -572.92,
      "V": 22.25,
      "err_arcsec": 6.91,
      "cls": "MB>Middle",
@@ -674,6 +726,8 @@
    "n_candidates": 7,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 2.324,
+   "rate_ra_arcsec_h": -2.131,
+   "rate_dec_arcsec_h": 0.927,
    "half_exposure_shift_arcsec": 0.87,
    "comparison_dates": [
     "phase2_gsc1 S789_024P 1983-04-17 (noise 233)",
@@ -685,26 +739,27 @@
     "poss1_blue XO676_A3Q5 (the POSS-I partner plate of this field, same night)",
     "poss2ukstu_blue: the same plate S789_024P as phase2_gsc1; counted once"
    ],
-   "best_ra": 192.88204804900366,
-   "best_dec": -4.670818325912356,
-   "best_dra": -0.11,
+   "best_ra": 192.8820480490052,
+   "best_dec": -4.670818325911948,
+   "best_dra": -0.12,
    "best_ddec": -0.42,
    "best_mag": 19.62,
    "best_snr": 6.3,
    "best_sig_ra": 0.539,
    "best_sig_dec": 0.48,
-   "best_dist_sigma": 0.897,
+   "best_dist_sigma": 0.902,
    "best_note": "",
    "best_band": "Rc",
    "best_band_mag": 19.086700597571607,
    "best_rms_mag": 0.3,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   },
   {
    "plate": "poss1_blue_XO675_A3Q4",
-   "mid": "1954-05-25T05:07:54",
+   "mid": "1954-05-25T05:08:30",
    "exp_min": 15.0,
    "site": "675",
    "mpc": "261",
@@ -714,19 +769,19 @@
    "smaa": 1.635,
    "smia": 0.041,
    "theta": -14.823,
-   "pred_ra": 190.35524662,
-   "pred_dec": -3.962013646,
+   "pred_ra": 190.355242631,
+   "pred_dec": -3.962011858,
    "flag": "",
-   "time_note": "POSS-I: hours+hundredths, start, clock -0.80 min (survey median); date +1 d from Hill 2026 (Palomar log)",
+   "time_note": "POSS-I: hours+hundredths, start, clock +0.00 min (written start, no correction); date +1 d from Hill 2026 (Palomar log)",
    "reportable": true,
    "header_dateobs": "1954-05-24T05:02:00",
-   "clock_sigma_min": 0.6,
+   "clock_sigma_min": 0.4,
    "region": "XO675",
    "label": "O1066",
    "emulsion": "103aO",
-   "clock_min": -0.8,
-   "clock_source": "survey median of Hill 2026",
-   "clock_from_partner": true,
+   "clock_min": 0.0,
+   "clock_source": "written start, no correction",
+   "clock_from_partner": false,
    "target_name": "50000 Quaoar (2002 LM60)",
    "uncertainty_source": "Horizons 3-sigma ellipse",
    "n_det": 207,
@@ -739,331 +794,337 @@
     138
    ],
    "scale_arcsec_px": 1.0083,
+   "plate_band": "blue",
+   "comparison_bands": {
+    "phase2_gsc1": "blue",
+    "poss2ukstu_ir": "ir",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": [
     "409671 2005 YY236"
    ],
    "known_objects": [
     {
      "name": "409671 2005 YY236",
-     "dra_arcsec": -27.08,
-     "ddec_arcsec": 2.08,
+     "dra_arcsec": -27.06,
+     "ddec_arcsec": 2.09,
      "V": 21.5,
      "err_arcsec": 1.99,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -0.029,
+      -0.0281,
       0.978
      ]
     },
     {
      "name": "2008 UX294",
-     "dra_arcsec": 87.53,
-     "ddec_arcsec": 246.14,
+     "dra_arcsec": 87.46,
+     "ddec_arcsec": 246.11,
      "V": 22.52,
      "err_arcsec": 15.476,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -8.534,
+      -8.5332,
       -2.664
      ]
     },
     {
      "name": "100483 NAOJ",
-     "dra_arcsec": 50.42,
-     "ddec_arcsec": 321.3,
+     "dra_arcsec": 50.36,
+     "ddec_arcsec": 321.29,
      "V": 20.99,
      "err_arcsec": 0.331,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -7.2324,
+      -7.2316,
       -0.064
      ]
     },
     {
      "name": "162052 1996 TB10",
-     "dra_arcsec": -275.2,
-     "ddec_arcsec": 179.99,
+     "dra_arcsec": -275.25,
+     "ddec_arcsec": 180.02,
      "V": 21.02,
      "err_arcsec": 1.351,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -6.9937,
+      -6.9927,
       3.488
      ]
     },
     {
      "name": "616346 2005 TH180",
-     "dra_arcsec": 288.39,
-     "ddec_arcsec": -164.06,
+     "dra_arcsec": 288.3,
+     "ddec_arcsec": -164.09,
      "V": 21.98,
      "err_arcsec": 0.605,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -9.6637,
+      -9.6629,
       -2.581
      ]
     },
     {
      "name": "19798 2000 RP51",
-     "dra_arcsec": 167.87,
+     "dra_arcsec": 167.84,
      "ddec_arcsec": 323.1,
      "V": 19.35,
      "err_arcsec": 1.69,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -5.2025,
+      -5.2017,
       0.518
      ]
     },
     {
      "name": "426529 2013 RX58",
-     "dra_arcsec": -288.82,
-     "ddec_arcsec": 285.14,
+     "dra_arcsec": -288.84,
+     "ddec_arcsec": 285.2,
      "V": 21.76,
      "err_arcsec": 7.522,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.5581,
+      -3.5574,
       5.719
      ]
     },
     {
      "name": "2014 HM307",
-     "dra_arcsec": -155.79,
-     "ddec_arcsec": 378.52,
+     "dra_arcsec": -155.77,
+     "ddec_arcsec": 378.55,
      "V": 22.32,
      "err_arcsec": 2.889,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      0.5377,
+      0.5391,
       3.337
      ]
     },
     {
      "name": "2014 SM98",
-     "dra_arcsec": 375.16,
-     "ddec_arcsec": 283.92,
+     "dra_arcsec": 375.12,
+     "ddec_arcsec": 283.94,
      "V": 22.93,
      "err_arcsec": 54895100.0,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -5.5643,
+      -5.5636,
       2.885
      ]
     },
     {
      "name": "2008 SL202",
-     "dra_arcsec": -368.66,
-     "ddec_arcsec": -331.82,
+     "dra_arcsec": -368.76,
+     "ddec_arcsec": -331.85,
      "V": 23.26,
      "err_arcsec": 6.695,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -12.1495,
+      -12.1489,
       -2.428
      ]
     },
     {
      "name": "799316 2013 HW113",
      "dra_arcsec": 291.05,
-     "ddec_arcsec": -402.21,
+     "ddec_arcsec": -402.18,
      "V": 22.63,
      "err_arcsec": 6.205,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -1.2771,
+      -1.2762,
       2.99
      ]
     },
     {
      "name": "2016 JZ82",
-     "dra_arcsec": -361.13,
-     "ddec_arcsec": -366.99,
+     "dra_arcsec": -361.16,
+     "ddec_arcsec": -366.91,
      "V": 22.79,
      "err_arcsec": 1.814,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.8921,
+      -3.8914,
       9.261
      ]
     },
     {
      "name": "2008 XW11",
-     "dra_arcsec": 141.65,
+     "dra_arcsec": 141.58,
      "ddec_arcsec": -519.65,
      "V": 23.49,
      "err_arcsec": 10.588,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -8.5418,
+      -8.541,
       0.25
      ]
     },
     {
      "name": "282422 2003 UF322",
      "dra_arcsec": -318.57,
-     "ddec_arcsec": 448.92,
+     "ddec_arcsec": 448.97,
      "V": 21.43,
      "err_arcsec": 0.649,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -2.1286,
+      -2.1277,
       5.308
      ]
     },
     {
      "name": "188024 2001 UO71",
      "dra_arcsec": -346.97,
-     "ddec_arcsec": -439.86,
+     "ddec_arcsec": -439.77,
      "V": 20.63,
      "err_arcsec": 4.467,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -1.7495,
+      -1.7485,
       9.183
      ]
     },
     {
      "name": "2013 HN95",
-     "dra_arcsec": -605.63,
-     "ddec_arcsec": 129.56,
+     "dra_arcsec": -605.65,
+     "ddec_arcsec": 129.62,
      "V": 22.91,
      "err_arcsec": 22.072,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.0989,
+      -3.0981,
       7.172
      ]
     },
     {
      "name": "220120 2002 TU52",
-     "dra_arcsec": -620.29,
-     "ddec_arcsec": -13.41,
+     "dra_arcsec": -620.34,
+     "ddec_arcsec": -13.37,
      "V": 21.8,
      "err_arcsec": 0.212,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -6.3526,
+      -6.3518,
       5.224
      ]
     },
     {
      "name": "79378 1997 FF1",
-     "dra_arcsec": 39.38,
-     "ddec_arcsec": -623.24,
+     "dra_arcsec": 39.42,
+     "ddec_arcsec": -623.32,
      "V": 18.9,
      "err_arcsec": 0.638,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      2.375,
+      2.3764,
       -7.995
      ]
     },
     {
      "name": "2021 CZ16",
-     "dra_arcsec": -492.56,
-     "ddec_arcsec": 395.52,
+     "dra_arcsec": -492.49,
+     "ddec_arcsec": 395.41,
      "V": 22.26,
      "err_arcsec": 10.797,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      6.0152,
+      6.0165,
       -10.351
      ]
     },
     {
      "name": "133710 2003 UJ247",
-     "dra_arcsec": -264.47,
-     "ddec_arcsec": 596.29,
+     "dra_arcsec": -264.5,
+     "ddec_arcsec": 596.3,
      "V": 21.17,
      "err_arcsec": 1.492,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -4.5498,
+      -4.549,
       1.096
      ]
     },
     {
      "name": "2016 WE58",
-     "dra_arcsec": -166.32,
-     "ddec_arcsec": 655.87,
+     "dra_arcsec": -166.46,
+     "ddec_arcsec": 655.91,
      "V": 34.17,
      "err_arcsec": 833735.5,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -15.927,
+      -15.9258,
       5.166
      ]
     },
     {
      "name": "166742 2002 TO297",
-     "dra_arcsec": 88.22,
-     "ddec_arcsec": -684.82,
+     "dra_arcsec": 88.17,
+     "ddec_arcsec": -684.83,
      "V": 20.38,
      "err_arcsec": 0.026,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -6.7343,
+      -6.7334,
       -0.789
      ]
     },
     {
      "name": "2006 TH144",
-     "dra_arcsec": 695.37,
-     "ddec_arcsec": 54.64,
+     "dra_arcsec": 695.29,
+     "ddec_arcsec": 54.62,
      "V": 23.39,
      "err_arcsec": 7.389,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -9.1495,
+      -9.1487,
       -1.177
      ]
     },
     {
      "name": "2015 RE288",
-     "dra_arcsec": -371.68,
-     "ddec_arcsec": -642.94,
+     "dra_arcsec": -371.75,
+     "ddec_arcsec": -642.93,
      "V": 23.3,
      "err_arcsec": 3.804,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -7.9279,
+      -7.927,
       1.351
      ]
     },
     {
      "name": "2021 UN56",
-     "dra_arcsec": -262.0,
-     "ddec_arcsec": -696.02,
+     "dra_arcsec": -262.02,
+     "ddec_arcsec": -695.93,
      "V": 23.14,
      "err_arcsec": 279125.5,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -3.7218,
+      -3.7211,
       9.956
      ]
     },
     {
      "name": "462319 2008 HA21",
-     "dra_arcsec": -374.32,
-     "ddec_arcsec": 685.23,
+     "dra_arcsec": -374.17,
+     "ddec_arcsec": 685.38,
      "V": 20.72,
      "err_arcsec": 7.612,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      13.0039,
+      13.0052,
       15.634
      ]
     },
     {
      "name": "2015 FZ509",
-     "dra_arcsec": 740.39,
+     "dra_arcsec": 740.38,
      "ddec_arcsec": -259.08,
      "V": 23.6,
      "err_arcsec": 9179175.0,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -2.4196,
+      -2.4188,
       0.795
      ]
     }
@@ -1077,7 +1138,7 @@
      "err_arcsec": 0.608,
      "cls": "KBO>Classical>Main",
      "rate_arcsec_h": [
-      -1.4314,
+      -1.4313,
       0.643
      ]
     }
@@ -1097,6 +1158,8 @@
    "n_candidates": 35,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 1.569,
+   "rate_ra_arcsec_h": -1.431,
+   "rate_dec_arcsec_h": 0.644,
    "half_exposure_shift_arcsec": 0.2,
    "comparison_dates": [
     "phase2_gsc1 S789_024P 1983-04-17 (noise 241)",
@@ -1108,26 +1171,27 @@
     "poss1_red XE675_0DGY (the POSS-I partner plate of this field, same night)",
     "poss2ukstu_blue: the same plate S789_024P as phase2_gsc1; counted once"
    ],
-   "best_ra": 190.35519190948924,
-   "best_dec": -3.9619775875126,
-   "best_dra": -0.2,
-   "best_ddec": 0.13,
+   "best_ra": 190.3551919094873,
+   "best_dec": -3.9619775875146184,
+   "best_dra": -0.18,
+   "best_ddec": 0.12,
    "best_mag": 19.03,
    "best_snr": 14.3,
    "best_sig_ra": 0.275,
    "best_sig_dec": 0.203,
-   "best_dist_sigma": 0.533,
+   "best_dist_sigma": 0.491,
    "best_note": "",
    "best_band": "Bj",
    "best_band_mag": 20.289263755232934,
    "best_rms_mag": 0.2,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   },
   {
    "plate": "poss1_blue_XO676_A3Q5",
-   "mid": "1956-05-08T05:56:00",
+   "mid": "1956-05-08T05:57:00",
    "exp_min": 8.0,
    "site": "675",
    "mpc": "261",
@@ -1137,19 +1201,19 @@
    "smaa": 1.554,
    "smia": 0.041,
    "theta": -14.595,
-   "pred_ra": 192.881780753,
-   "pred_dec": -4.670571963,
+   "pred_ra": 192.881770848,
+   "pred_dec": -4.670567675,
    "flag": "",
-   "time_note": "POSS-I: hours+hundredths, start, clock -0.80 min (survey median); date +1 d from Hill 2026 (Palomar log)",
+   "time_note": "POSS-I: hours+hundredths, start, clock +0.00 min (written start, no correction); date +1 d from Hill 2026 (Palomar log)",
    "reportable": true,
    "header_dateobs": "1956-05-07T05:88:00",
-   "clock_sigma_min": 0.6,
+   "clock_sigma_min": 0.4,
    "region": "XO676",
    "label": "O1600",
    "emulsion": "103aO",
-   "clock_min": -0.8,
-   "clock_source": "survey median of Hill 2026",
-   "clock_from_partner": true,
+   "clock_min": 0.0,
+   "clock_source": "written start, no correction",
+   "clock_from_partner": false,
    "target_name": "50000 Quaoar (2002 LM60)",
    "uncertainty_source": "Horizons 3-sigma ellipse",
    "n_det": 113,
@@ -1162,222 +1226,240 @@
     138
    ],
    "scale_arcsec_px": 1.0082,
+   "plate_band": "blue",
+   "comparison_bands": {
+    "phase2_gsc1": "blue",
+    "poss2ukstu_ir": "ir",
+    "poss2ukstu_red": "red"
+   },
    "known_objects_in_box": [],
    "known_objects": [
     {
      "name": "2023 AH4",
-     "dra_arcsec": -175.62,
-     "ddec_arcsec": 22.39,
+     "dra_arcsec": -175.85,
+     "ddec_arcsec": 22.61,
      "V": 23.45,
      "err_arcsec": 75580.55,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -16.0967,
+      -16.0953,
       13.62
      ]
     },
     {
      "name": "478069 2011 UA7",
-     "dra_arcsec": 90.2,
-     "ddec_arcsec": -153.36,
+     "dra_arcsec": 89.86,
+     "ddec_arcsec": -153.25,
      "V": 22.46,
-     "err_arcsec": 3.274,
+     "err_arcsec": 2.325,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -18.9637,
-      6.215
+      -18.963,
+      6.216
      ]
     },
     {
      "name": "2020 QK39",
-     "dra_arcsec": -1.71,
-     "ddec_arcsec": 250.54,
-     "V": 22.26,
-     "err_arcsec": 8.703,
+     "dra_arcsec": -1.12,
+     "ddec_arcsec": 250.0,
+     "V": 22.27,
+     "err_arcsec": 4.002,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -24.8654,
+      -24.8644,
       2.227
      ]
     },
     {
      "name": "603303 2015 BV294",
-     "dra_arcsec": 218.74,
-     "ddec_arcsec": 176.27,
-     "V": 22.13,
-     "err_arcsec": 0.483,
+     "dra_arcsec": 218.9,
+     "ddec_arcsec": 176.43,
+     "V": 22.15,
+     "err_arcsec": 1.179,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -20.3296,
+      -20.3286,
       16.368
      ]
     },
     {
      "name": "2017 SO",
-     "dra_arcsec": -277.75,
-     "ddec_arcsec": -112.73,
+     "dra_arcsec": -278.13,
+     "ddec_arcsec": -112.74,
      "V": 23.44,
      "err_arcsec": 417508.5,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -24.5676,
+      -24.5666,
       0.336
      ]
     },
     {
      "name": "2019 VG3",
-     "dra_arcsec": 230.29,
-     "ddec_arcsec": 203.37,
+     "dra_arcsec": 229.93,
+     "ddec_arcsec": 203.51,
      "V": 33.9,
      "err_arcsec": 1677534.5,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -24.0574,
+      -24.0567,
       8.834
      ]
     },
     {
      "name": "494902 2008 UO213",
-     "dra_arcsec": -78.06,
-     "ddec_arcsec": 329.26,
+     "dra_arcsec": -78.24,
+     "ddec_arcsec": 329.25,
      "V": 22.17,
-     "err_arcsec": 3.385,
+     "err_arcsec": 6.057,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -19.5958,
+      -19.5951,
       4.358
      ]
     },
     {
+     "name": "2015 FG506",
+     "dra_arcsec": 154.24,
+     "ddec_arcsec": 354.15,
+     "V": 24.5,
+     "err_arcsec": 1510231.5,
+     "cls": "MB>Middle",
+     "rate_arcsec_h": [
+      -19.4554,
+      8.955
+     ]
+    },
+    {
      "name": "547300 2010 JN155",
-     "dra_arcsec": 29.56,
-     "ddec_arcsec": -481.82,
-     "V": 21.18,
-     "err_arcsec": 0.792,
+     "dra_arcsec": 29.41,
+     "ddec_arcsec": -481.71,
+     "V": 21.2,
+     "err_arcsec": 1.592,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -14.3156,
+      -14.3142,
       9.846
      ]
     },
     {
      "name": "2008 TB82",
-     "dra_arcsec": 91.84,
-     "ddec_arcsec": -492.42,
+     "dra_arcsec": 91.51,
+     "ddec_arcsec": -492.29,
      "V": 24.0,
      "err_arcsec": 347.307,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -21.4974,
+      -21.4964,
       8.861
      ]
     },
     {
      "name": "215483 2002 TA33",
-     "dra_arcsec": 406.89,
-     "ddec_arcsec": -377.45,
+     "dra_arcsec": 406.1,
+     "ddec_arcsec": -377.11,
      "V": 21.0,
-     "err_arcsec": 3.772,
+     "err_arcsec": 0.082,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -21.4453,
+      -21.4442,
       5.792
      ]
     },
     {
      "name": "2001 SP263",
-     "dra_arcsec": 99.24,
-     "ddec_arcsec": 599.32,
+     "dra_arcsec": 98.82,
+     "ddec_arcsec": 599.49,
      "V": 30.21,
      "err_arcsec": 11645240.0,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -27.1673,
+      -27.1663,
       11.135
      ]
     },
     {
      "name": "2015 VX97",
-     "dra_arcsec": 593.46,
-     "ddec_arcsec": 186.69,
+     "dra_arcsec": 593.12,
+     "ddec_arcsec": 186.79,
      "V": 23.65,
      "err_arcsec": 1.317,
      "cls": "MB>Inner",
      "rate_arcsec_h": [
-      -22.421,
+      -22.4199,
       6.673
      ]
     },
     {
      "name": "2017 QQ76",
-     "dra_arcsec": -631.06,
-     "ddec_arcsec": -157.26,
+     "dra_arcsec": -631.4,
+     "ddec_arcsec": -157.23,
      "V": 23.84,
      "err_arcsec": 11.808,
      "cls": "MB>Outer",
      "rate_arcsec_h": [
-      -22.739,
+      -22.7383,
       2.594
      ]
     },
     {
+     "name": "2022 TY7",
+     "dra_arcsec": -177.2,
+     "ddec_arcsec": 629.45,
+     "V": 23.41,
+     "err_arcsec": 25.241,
+     "cls": "MB>Inner",
+     "rate_arcsec_h": [
+      -26.7883,
+      5.114
+     ]
+    },
+    {
      "name": "265668 2005 UQ37",
-     "dra_arcsec": -383.56,
-     "ddec_arcsec": -535.49,
-     "V": 21.48,
-     "err_arcsec": 1.687,
+     "dra_arcsec": -383.97,
+     "ddec_arcsec": -535.31,
+     "V": 21.47,
+     "err_arcsec": 1.651,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -19.1939,
+      -19.1929,
       8.628
      ]
     },
     {
-     "name": "2011 CY87",
-     "dra_arcsec": 665.12,
-     "ddec_arcsec": 179.45,
-     "V": 21.54,
-     "err_arcsec": 8.691,
+     "name": "649311 2011 CY87",
+     "dra_arcsec": 665.0,
+     "ddec_arcsec": 179.53,
+     "V": 21.68,
+     "err_arcsec": 0.468,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -15.1402,
+      -15.1391,
       8.002
      ]
     },
     {
-     "name": "2016 UD244",
-     "dra_arcsec": -722.02,
-     "ddec_arcsec": -141.03,
-     "V": 24.02,
-     "err_arcsec": 37560750.0,
-     "cls": "MB>Cybele",
-     "rate_arcsec_h": [
-      -16.0989,
-      6.472
-     ]
-    },
-    {
      "name": "382904 2004 RT81",
-     "dra_arcsec": -525.31,
-     "ddec_arcsec": -568.69,
-     "V": 22.26,
-     "err_arcsec": 6.823,
+     "dra_arcsec": -526.27,
+     "ddec_arcsec": -568.3,
+     "V": 22.25,
+     "err_arcsec": 6.91,
      "cls": "MB>Middle",
      "rate_arcsec_h": [
-      -19.1993,
+      -19.1982,
       9.784
      ]
     },
     {
      "name": "2017 SK12",
-     "dra_arcsec": -483.58,
-     "ddec_arcsec": 628.33,
+     "dra_arcsec": -483.61,
+     "ddec_arcsec": 628.07,
      "V": 24.23,
      "err_arcsec": 623413.0,
      "cls": "NEA>Apollo",
      "rate_arcsec_h": [
-      -4.1199,
-      -14.249
+      -4.117,
+      -14.248
      ]
     }
    ],
@@ -1386,8 +1468,8 @@
      "name": "50000 Quaoar",
      "dra_arcsec": -0.59,
      "ddec_arcsec": 0.27,
-     "V": 19.01,
-     "err_arcsec": 3.536,
+     "V": 19.0,
+     "err_arcsec": 0.59,
      "cls": "KBO>Classical>Main",
      "rate_arcsec_h": [
       -2.1305,
@@ -1410,6 +1492,8 @@
    "n_candidates": 6,
    "n_within_3sigma": 1,
    "rate_arcsec_h": 2.323,
+   "rate_ra_arcsec_h": -2.13,
+   "rate_dec_arcsec_h": 0.927,
    "half_exposure_shift_arcsec": 0.15,
    "comparison_dates": [
     "phase2_gsc1 S789_024P 1983-04-17 (noise 233)",
@@ -1421,21 +1505,22 @@
     "poss1_red XE676_0DGZ (the POSS-I partner plate of this field, same night)",
     "poss2ukstu_blue: the same plate S789_024P as phase2_gsc1; counted once"
    ],
-   "best_ra": 192.88158648893187,
-   "best_dec": -4.670431453585858,
-   "best_dra": -0.7,
-   "best_ddec": 0.51,
+   "best_ra": 192.88158648892582,
+   "best_dec": -4.670431453589585,
+   "best_dra": -0.66,
+   "best_ddec": 0.49,
    "best_mag": 19.38,
    "best_snr": 7.9,
    "best_sig_ra": 0.276,
    "best_sig_dec": 0.324,
-   "best_dist_sigma": 1.659,
+   "best_dist_sigma": 1.583,
    "best_note": "",
    "best_band": "Bj",
    "best_band_mag": 20.258448789568497,
    "best_rms_mag": 0.4,
    "best_blend": null,
    "result": "unique candidate within 3 sigma",
+   "near_sources": [],
    "status": "ok"
   }
  ],
@@ -1444,8 +1529,8 @@
    {
     "x": 156.41,
     "y": 97.19,
-    "ra": 190.36564460557818,
-    "dec": -3.9998231916424474,
+    "ra": 190.36564460557892,
+    "dec": -3.9998231916412688,
     "dra_arcsec": 36.48,
     "ddec_arcsec": -135.73,
     "snr": 4.2,
@@ -1511,9 +1596,9 @@
    {
     "x": 101.57,
     "y": 101.53,
-    "ra": 190.39158157078194,
-    "dec": -3.9975877150319605,
-    "dra_arcsec": 129.63,
+    "ra": 190.39158157078288,
+    "dec": -3.997587715030895,
+    "dra_arcsec": 129.62,
     "ddec_arcsec": -127.68,
     "snr": 10.0,
     "mag_g_scale": 18.96,
@@ -1551,9 +1636,9 @@
       11.2
      ]
     ],
-    "dist_sigma": 586.879,
+    "dist_sigma": 586.884,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.73691650068187,
     "rms_mag": 0.2,
@@ -1570,8 +1655,8 @@
    {
     "x": 185.18,
     "y": 101.59,
-    "ra": 190.35201938284638,
-    "dec": -3.9978435279559483,
+    "ra": 190.352019382847,
+    "dec": -3.997843527954726,
     "dra_arcsec": -12.45,
     "ddec_arcsec": -128.6,
     "snr": 6.0,
@@ -1651,8 +1736,8 @@
    {
     "x": 184.3,
     "y": 107.23,
-    "ra": 190.3524155498315,
-    "dec": -3.9951783753697074,
+    "ra": 190.35241554983213,
+    "dec": -3.9951783753684635,
     "dra_arcsec": -11.03,
     "ddec_arcsec": -119.01,
     "snr": 5.1,
@@ -1732,9 +1817,9 @@
    {
     "x": 254.85,
     "y": 105.91,
-    "ra": 190.31903045693468,
-    "dec": -3.9960325033850235,
-    "dra_arcsec": -130.92,
+    "ra": 190.31903045693522,
+    "dec": -3.9960325033838826,
+    "dra_arcsec": -130.93,
     "ddec_arcsec": -122.08,
     "snr": 7.8,
     "mag_g_scale": 19.47,
@@ -1772,7 +1857,7 @@
       8.1
      ]
     ],
-    "dist_sigma": 337.81,
+    "dist_sigma": 337.82,
     "err_parts": {
      "formal": [
       0.254,
@@ -1790,7 +1875,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.315084087799057,
     "rms_mag": 0.4,
@@ -1807,8 +1892,8 @@
    {
     "x": 123.37,
     "y": 107.05,
-    "ra": 190.38125220393525,
-    "dec": -3.9950585785718338,
+    "ra": 190.38125220393604,
+    "dec": -3.9950585785706707,
     "dra_arcsec": 92.53,
     "ddec_arcsec": -118.58,
     "snr": 57.7,
@@ -1849,7 +1934,7 @@
     ],
     "dist_sigma": 1125.941,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 16.55633716398361,
     "rms_mag": 0.2,
@@ -1866,9 +1951,9 @@
    {
     "x": 172.85,
     "y": 105.44,
-    "ra": 190.35784119715385,
-    "dec": -3.9959828372235933,
-    "dra_arcsec": 8.46,
+    "ra": 190.3578411971545,
+    "dec": -3.9959828372223614,
+    "dra_arcsec": 8.45,
     "ddec_arcsec": -121.9,
     "snr": 121.8,
     "mag_g_scale": 14.73,
@@ -1916,7 +2001,7 @@
      ]
     },
     "amp_one_source": 3957.256397097644,
-    "dist_sigma": 53.808,
+    "dist_sigma": 53.806,
     "err_parts": {
      "formal": [
       0.82,
@@ -1938,7 +2023,7 @@
      ]
     },
     "rejected": "",
-    "note": "brighter star within 12\" (centroid may be pulled); blended: fitted jointly with a source 7.3\" away; not shown absent on any other-date plate",
+    "note": "brighter star within 12\" (centroid may be pulled); blended: fitted jointly with a source 7.3\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 17.501413661177374,
     "rms_mag": 0.2,
@@ -1955,8 +2040,8 @@
    {
     "x": 197.7,
     "y": 110.87,
-    "ra": 190.34606375744107,
-    "dec": -3.9935037921407814,
+    "ra": 190.34606375744167,
+    "dec": -3.9935037921395318,
     "dra_arcsec": -33.84,
     "ddec_arcsec": -112.98,
     "snr": 4.2,
@@ -2022,9 +2107,9 @@
    {
     "x": 171.02,
     "y": 111.98,
-    "ra": 190.35868746861567,
-    "dec": -3.9928895508022584,
-    "dra_arcsec": 11.5,
+    "ra": 190.35868746861632,
+    "dec": -3.992889550801002,
+    "dra_arcsec": 11.49,
     "ddec_arcsec": -110.77,
     "snr": 121.8,
     "mag_g_scale": 14.72,
@@ -2062,7 +2147,7 @@
       166.5
      ]
     ],
-    "dist_sigma": 658.194,
+    "dist_sigma": 658.208,
     "err_parts": {
      "formal": [
       0.159,
@@ -2089,8 +2174,8 @@
    {
     "x": 197.06,
     "y": 119.8,
-    "ra": 190.34633958260403,
-    "dec": -3.98928507117595,
+    "ra": 190.3463395826046,
+    "dec": -3.989285071174679,
     "dra_arcsec": -32.85,
     "ddec_arcsec": -97.79,
     "snr": 4.2,
@@ -2147,7 +2232,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -2156,9 +2241,9 @@
    {
     "x": 231.25,
     "y": 125.45,
-    "ra": 190.33014378029063,
-    "dec": -3.986731924235172,
-    "dra_arcsec": -91.01,
+    "ra": 190.33014378029117,
+    "dec": -3.986731924233947,
+    "dra_arcsec": -91.02,
     "ddec_arcsec": -88.6,
     "snr": 7.2,
     "mag_g_scale": 19.58,
@@ -2206,9 +2291,9 @@
      ]
     },
     "amp_one_source": 1018.136458363443,
-    "dist_sigma": 385.457,
+    "dist_sigma": 385.469,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "blended: fitted jointly with a source 9.0\" away; not shown absent on any other-date plate",
+    "note": "blended: fitted jointly with a source 9.0\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.112979354644622,
     "rms_mag": 0.3,
@@ -2225,8 +2310,8 @@
    {
     "x": 194.31,
     "y": 129.23,
-    "ra": 190.34761203035168,
-    "dec": -3.984824021578793,
+    "ra": 190.34761203035228,
+    "dec": -3.984824021577505,
     "dra_arcsec": -28.28,
     "ddec_arcsec": -81.73,
     "snr": 30.8,
@@ -2267,7 +2352,7 @@
     ],
     "dist_sigma": 794.314,
     "rejected": "Gaia star",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 17.50331590795114,
     "rms_mag": 0.2,
@@ -2284,8 +2369,8 @@
    {
     "x": 233.8,
     "y": 130.25,
-    "ra": 190.32892190917568,
-    "dec": -3.9844710426210863,
+    "ra": 190.32892190917624,
+    "dec": -3.984471042619865,
     "dra_arcsec": -95.4,
     "ddec_arcsec": -80.46,
     "snr": 11.2,
@@ -2336,7 +2421,7 @@
     "amp_one_source": 1574.5987328022513,
     "dist_sigma": 439.281,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "blended: fitted jointly with a source 9.2\" away; not shown absent on any other-date plate",
+    "note": "blended: fitted jointly with a source 9.2\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.596418120728742,
     "rms_mag": 0.2,
@@ -2353,9 +2438,9 @@
    {
     "x": 165.39,
     "y": 135.51,
-    "ra": 190.36127678081613,
-    "dec": -3.9817619346006334,
-    "dra_arcsec": 20.8,
+    "ra": 190.36127678081678,
+    "dec": -3.9817619345993256,
+    "dra_arcsec": 20.79,
     "ddec_arcsec": -70.71,
     "snr": 4.6,
     "mag_g_scale": 19.91,
@@ -2393,7 +2478,7 @@
       6.1
      ]
     ],
-    "dist_sigma": 61.676,
+    "dist_sigma": 61.675,
     "err_parts": {
      "formal": [
       0.733,
@@ -2420,8 +2505,8 @@
    {
     "x": 247.95,
     "y": 168.48,
-    "ra": 190.32210419710586,
-    "dec": -3.9664658944578957,
+    "ra": 190.32210419710648,
+    "dec": -3.966465894456797,
     "dra_arcsec": -119.89,
     "ddec_arcsec": -15.64,
     "snr": 4.1,
@@ -2478,7 +2563,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -2487,10 +2572,10 @@
    {
     "x": 161.62,
     "y": 176.7,
-    "ra": 190.36293210405537,
-    "dec": -3.9622974605900962,
+    "ra": 190.362932104056,
+    "dec": -3.96229746058881,
     "dra_arcsec": 26.74,
-    "ddec_arcsec": -0.64,
+    "ddec_arcsec": -0.63,
     "snr": 74.7,
     "mag_g_scale": 16.12,
     "conc_rel": 0.81,
@@ -2527,9 +2612,9 @@
       68.3
      ]
     ],
-    "dist_sigma": 100.867,
+    "dist_sigma": 100.987,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 15.888616147988259,
     "rms_mag": 0.2,
@@ -2546,10 +2631,10 @@
    {
     "x": 177.14,
     "y": 177.18,
-    "ra": 190.35558248383734,
-    "dec": -3.962122623320051,
-    "dra_arcsec": 0.35,
-    "ddec_arcsec": -0.01,
+    "ra": 190.35558248383796,
+    "dec": -3.9621226233187845,
+    "dra_arcsec": 0.34,
+    "ddec_arcsec": -0.0,
     "snr": 9.0,
     "mag_g_scale": 19.42,
     "conc_rel": 1.16,
@@ -2586,7 +2671,7 @@
       8.4
      ]
     ],
-    "dist_sigma": 0.592,
+    "dist_sigma": 0.585,
     "err_parts": {
      "formal": [
       0.195,
@@ -2621,8 +2706,8 @@
    {
     "x": 100.94,
     "y": 185.94,
-    "ra": 190.39161469734466,
-    "dec": -3.9577269530425387,
+    "ra": 190.3916146973454,
+    "dec": -3.957726953041294,
     "dra_arcsec": 129.75,
     "ddec_arcsec": 15.82,
     "snr": 4.5,
@@ -2688,9 +2773,9 @@
    {
     "x": 170.21,
     "y": 187.8,
-    "ra": 190.35882907322448,
-    "dec": -3.957082922374759,
-    "dra_arcsec": 12.01,
+    "ra": 190.3588290732251,
+    "dec": -3.9570829223735178,
+    "dra_arcsec": 12.0,
     "ddec_arcsec": 18.14,
     "snr": 4.3,
     "mag_g_scale": 21.16,
@@ -2728,9 +2813,9 @@
       2.8
      ]
     ],
-    "dist_sigma": 53.153,
+    "dist_sigma": 53.143,
     "rejected": "too concentrated for a star image (flaw?)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -2739,9 +2824,9 @@
    {
     "x": 181.45,
     "y": 196.11,
-    "ra": 190.35348369358385,
-    "dec": -3.953196654427737,
-    "dra_arcsec": -7.19,
+    "ra": 190.35348369358454,
+    "dec": -3.9531966544265513,
+    "dra_arcsec": -7.2,
     "ddec_arcsec": 32.13,
     "snr": 117.3,
     "mag_g_scale": 15.18,
@@ -2779,9 +2864,9 @@
       124.3
      ]
     ],
-    "dist_sigma": 245.988,
+    "dist_sigma": 245.969,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -2790,10 +2875,10 @@
    {
     "x": 118.46,
     "y": 218.8,
-    "ra": 190.3832173217232,
-    "dec": -3.9422667729677228,
-    "dra_arcsec": 99.6,
-    "ddec_arcsec": 71.47,
+    "ra": 190.38321732172392,
+    "dec": -3.942266772966584,
+    "dra_arcsec": 99.59,
+    "ddec_arcsec": 71.48,
     "snr": 5.5,
     "mag_g_scale": 19.71,
     "conc_rel": 0.48,
@@ -2830,7 +2915,7 @@
       7.0
      ]
     ],
-    "dist_sigma": 229.02,
+    "dist_sigma": 229.026,
     "err_parts": {
      "formal": [
       0.264,
@@ -2865,8 +2950,8 @@
    {
     "x": 218.96,
     "y": 227.93,
-    "ra": 190.33562889287884,
-    "dec": -3.9382923571156825,
+    "ra": 190.33562889287964,
+    "dec": -3.9382923571148356,
     "dra_arcsec": -71.32,
     "ddec_arcsec": 85.78,
     "snr": 9.2,
@@ -2923,7 +3008,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.991649541053164,
     "rms_mag": 0.3,
@@ -2940,9 +3025,9 @@
    {
     "x": 210.93,
     "y": 231.21,
-    "ra": 190.33942174531722,
-    "dec": -3.936717499697723,
-    "dra_arcsec": -57.69,
+    "ra": 190.33942174531802,
+    "dec": -3.93671749969687,
+    "dra_arcsec": -57.7,
     "ddec_arcsec": 91.45,
     "snr": 20.6,
     "mag_g_scale": 18.27,
@@ -2980,9 +3065,9 @@
       17.4
      ]
     ],
-    "dist_sigma": 607.27,
+    "dist_sigma": 607.254,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.024035573885964,
     "rms_mag": 0.2,
@@ -2999,8 +3084,8 @@
    {
     "x": 138.64,
     "y": 243.52,
-    "ra": 190.37358421500906,
-    "dec": -3.930662048651072,
+    "ra": 190.37358421500983,
+    "dec": -3.930662048650118,
     "dra_arcsec": 65.0,
     "ddec_arcsec": 113.25,
     "snr": 5.7,
@@ -3041,7 +3126,7 @@
     ],
     "dist_sigma": 576.16,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.29733841553079,
     "rms_mag": 0.4,
@@ -3058,10 +3143,10 @@
    {
     "x": 153.4,
     "y": 245.12,
-    "ra": 190.366594432308,
-    "dec": -3.9299554864607638,
-    "dra_arcsec": 39.9,
-    "ddec_arcsec": 115.79,
+    "ra": 190.36659443230877,
+    "dec": -3.9299554864598503,
+    "dra_arcsec": 39.89,
+    "ddec_arcsec": 115.8,
     "snr": 4.4,
     "mag_g_scale": 20.17,
     "conc_rel": 0.85,
@@ -3098,7 +3183,7 @@
       5.2
      ]
     ],
-    "dist_sigma": 185.374,
+    "dist_sigma": 185.385,
     "err_parts": {
      "formal": [
       0.328,
@@ -3116,7 +3201,7 @@
      ]
     },
     "rejected": "static (present on poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -3125,8 +3210,8 @@
    {
     "x": 117.79,
     "y": 245.64,
-    "ra": 190.38344099704423,
-    "dec": -3.929587482439082,
+    "ra": 190.383440997045,
+    "dec": -3.92958748243812,
     "dra_arcsec": 100.4,
     "ddec_arcsec": 117.12,
     "snr": 14.0,
@@ -3183,7 +3268,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.460093028606227,
     "rms_mag": 0.2,
@@ -3202,9 +3287,9 @@
    {
     "x": 104.26,
     "y": 98.7,
-    "ra": 192.91644736301566,
-    "dec": -4.707642384355609,
-    "dra_arcsec": 123.31,
+    "ra": 192.91644736301717,
+    "dec": -4.707642384355021,
+    "dra_arcsec": 123.3,
     "ddec_arcsec": -132.99,
     "snr": 4.1,
     "mag_g_scale": 19.7,
@@ -3242,7 +3327,7 @@
       7.9
      ]
     ],
-    "dist_sigma": 186.562,
+    "dist_sigma": 186.556,
     "err_parts": {
      "formal": [
       0.399,
@@ -3277,9 +3362,9 @@
    {
     "x": 131.34,
     "y": 101.93,
-    "ra": 192.90362068527494,
-    "dec": -4.706090253990868,
-    "dra_arcsec": 77.29,
+    "ra": 192.90362068527656,
+    "dec": -4.7060902539903,
+    "dra_arcsec": 77.28,
     "ddec_arcsec": -127.4,
     "snr": 10.2,
     "mag_g_scale": 18.74,
@@ -3317,9 +3402,9 @@
       14.5
      ]
     ],
-    "dist_sigma": 650.185,
+    "dist_sigma": 650.194,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.5001422213413,
     "rms_mag": 0.2,
@@ -3336,10 +3421,10 @@
    {
     "x": 164.74,
     "y": 103.18,
-    "ra": 192.88778945303898,
-    "dec": -4.705469015620945,
-    "dra_arcsec": 20.49,
-    "ddec_arcsec": -125.17,
+    "ra": 192.88778945304057,
+    "dec": -4.705469015620392,
+    "dra_arcsec": 20.48,
+    "ddec_arcsec": -125.16,
     "snr": 103.4,
     "mag_g_scale": 15.06,
     "conc_rel": 0.56,
@@ -3376,9 +3461,9 @@
       150.0
      ]
     ],
-    "dist_sigma": 1135.219,
+    "dist_sigma": 1135.148,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": null,
     "rms_mag": null,
@@ -3387,9 +3472,9 @@
    {
     "x": 101.25,
     "y": 110.98,
-    "ra": 192.9178825739991,
-    "dec": -4.701845159401352,
-    "dra_arcsec": 128.46,
+    "ra": 192.91788257400057,
+    "dec": -4.70184515940081,
+    "dra_arcsec": 128.45,
     "ddec_arcsec": -112.12,
     "snr": 9.9,
     "mag_g_scale": 19.03,
@@ -3427,7 +3512,7 @@
       12.1
      ]
     ],
-    "dist_sigma": 335.442,
+    "dist_sigma": 335.435,
     "err_parts": {
      "formal": [
       0.232,
@@ -3462,8 +3547,8 @@
    {
     "x": 177.61,
     "y": 114.35,
-    "ra": 192.88170056116513,
-    "dec": -4.700183740586568,
+    "ra": 192.8817005611667,
+    "dec": -4.700183740586051,
     "dra_arcsec": -1.36,
     "ddec_arcsec": -106.14,
     "snr": 10.4,
@@ -3520,7 +3605,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.445986228378935,
     "rms_mag": 0.2,
@@ -3537,8 +3622,8 @@
    {
     "x": 256.98,
     "y": 114.07,
-    "ra": 192.84407674866384,
-    "dec": -4.700238408085187,
+    "ra": 192.84407674866503,
+    "dec": -4.700238408084684,
     "dra_arcsec": -136.35,
     "ddec_arcsec": -106.34,
     "snr": 8.9,
@@ -3579,7 +3664,7 @@
     ],
     "dist_sigma": 572.056,
     "rejected": "Gaia star",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.751749560555673,
     "rms_mag": 0.3,
@@ -3596,8 +3681,8 @@
    {
     "x": 126.71,
     "y": 128.75,
-    "ra": 192.90583441977117,
-    "dec": -4.6934361843917145,
+    "ra": 192.90583441977267,
+    "dec": -4.693436184391234,
     "dra_arcsec": 85.23,
     "ddec_arcsec": -81.85,
     "snr": 4.5,
@@ -3671,8 +3756,8 @@
    {
     "x": 188.04,
     "y": 131.84,
-    "ra": 192.87677607324613,
-    "dec": -4.691920028722706,
+    "ra": 192.87677607324764,
+    "dec": -4.6919200287222305,
     "dra_arcsec": -19.03,
     "ddec_arcsec": -76.39,
     "snr": 9.7,
@@ -3729,7 +3814,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.712648062292736,
     "rms_mag": 0.3,
@@ -3746,9 +3831,9 @@
    {
     "x": 135.63,
     "y": 134.97,
-    "ra": 192.90161567561884,
-    "dec": -4.690489315316803,
-    "dra_arcsec": 70.1,
+    "ra": 192.90161567562035,
+    "dec": -4.6904893153163405,
+    "dra_arcsec": 70.09,
     "ddec_arcsec": -71.24,
     "snr": 32.2,
     "mag_g_scale": 17.22,
@@ -3786,9 +3871,9 @@
       38.1
      ]
     ],
-    "dist_sigma": 440.458,
+    "dist_sigma": 440.47,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 17.255717040506077,
     "rms_mag": 0.2,
@@ -3805,8 +3890,8 @@
    {
     "x": 114.93,
     "y": 148.81,
-    "ra": 192.91143319072503,
-    "dec": -4.683973640008393,
+    "ra": 192.91143319072648,
+    "dec": -4.683973640007968,
     "dra_arcsec": 105.32,
     "ddec_arcsec": -47.78,
     "snr": 10.6,
@@ -3863,7 +3948,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.526567910434206,
     "rms_mag": 0.2,
@@ -3880,8 +3965,8 @@
    {
     "x": 174.16,
     "y": 156.04,
-    "ra": 192.8833700247401,
-    "dec": -4.680507262848741,
+    "ra": 192.88337002474162,
+    "dec": -4.680507262848312,
     "dra_arcsec": 4.63,
     "ddec_arcsec": -35.3,
     "snr": 5.5,
@@ -3922,7 +4007,7 @@
     ],
     "dist_sigma": 106.221,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.271533207090783,
     "rms_mag": 0.3,
@@ -3939,9 +4024,9 @@
    {
     "x": 126.77,
     "y": 156.44,
-    "ra": 192.90582725681807,
-    "dec": -4.680362645838509,
-    "dra_arcsec": 85.21,
+    "ra": 192.90582725681952,
+    "dec": -4.680362645838095,
+    "dra_arcsec": 85.2,
     "ddec_arcsec": -34.78,
     "snr": 4.9,
     "mag_g_scale": 19.79,
@@ -3979,7 +4064,7 @@
       7.5
      ]
     ],
-    "dist_sigma": 111.668,
+    "dist_sigma": 111.657,
     "err_parts": {
      "formal": [
       0.294,
@@ -4014,8 +4099,8 @@
    {
     "x": 160.69,
     "y": 163.44,
-    "ra": 192.88976063227813,
-    "dec": -4.677026903064046,
+    "ra": 192.88976063227963,
+    "dec": -4.677026903063633,
     "dra_arcsec": 27.56,
     "ddec_arcsec": -22.77,
     "snr": 73.9,
@@ -4056,7 +4141,7 @@
     ],
     "dist_sigma": 194.647,
     "rejected": "Gaia star",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 15.40403921054379,
     "rms_mag": 0.1,
@@ -4073,10 +4158,10 @@
    {
     "x": 100.28,
     "y": 169.17,
-    "ra": 192.9183854580644,
-    "dec": -4.674373955927338,
-    "dra_arcsec": 130.27,
-    "ddec_arcsec": -13.23,
+    "ra": 192.91838545806573,
+    "dec": -4.674373955926961,
+    "dra_arcsec": 130.26,
+    "ddec_arcsec": -13.22,
     "snr": 85.1,
     "mag_g_scale": 15.48,
     "conc_rel": 0.62,
@@ -4113,9 +4198,9 @@
       114.9
      ]
     ],
-    "dist_sigma": 351.886,
+    "dist_sigma": 351.933,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 15.034879825172887,
     "rms_mag": 0.1,
@@ -4132,9 +4217,9 @@
    {
     "x": 153.57,
     "y": 170.88,
-    "ra": 192.89314027681513,
-    "dec": -4.673517430627879,
-    "dra_arcsec": 39.69,
+    "ra": 192.89314027681664,
+    "dec": -4.673517430627478,
+    "dra_arcsec": 39.68,
     "ddec_arcsec": -10.14,
     "snr": 5.3,
     "mag_g_scale": 19.85,
@@ -4172,9 +4257,9 @@
       7.2
      ]
     ],
-    "dist_sigma": 53.746,
+    "dist_sigma": 53.734,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.670847976763405,
     "rms_mag": 0.5,
@@ -4191,9 +4276,9 @@
    {
     "x": 176.99,
     "y": 176.55,
-    "ra": 192.88204804900366,
-    "dec": -4.670818325912356,
-    "dra_arcsec": -0.11,
+    "ra": 192.8820480490052,
+    "dec": -4.670818325911948,
+    "dra_arcsec": -0.12,
     "ddec_arcsec": -0.42,
     "snr": 6.3,
     "mag_g_scale": 19.62,
@@ -4231,7 +4316,7 @@
       8.3
      ]
     ],
-    "dist_sigma": 0.897,
+    "dist_sigma": 0.902,
     "err_parts": {
      "formal": [
       0.321,
@@ -4266,10 +4351,10 @@
    {
     "x": 222.08,
     "y": 179.33,
-    "ra": 192.8606788023569,
-    "dec": -4.669463610639256,
-    "dra_arcsec": -76.78,
-    "ddec_arcsec": 4.45,
+    "ra": 192.86067880235828,
+    "dec": -4.669463610638824,
+    "dra_arcsec": -76.79,
+    "ddec_arcsec": 4.46,
     "snr": 4.4,
     "mag_g_scale": 20.03,
     "conc_rel": 1.24,
@@ -4306,7 +4391,7 @@
       6.4
      ]
     ],
-    "dist_sigma": 88.477,
+    "dist_sigma": 88.488,
     "err_parts": {
      "formal": [
       0.336,
@@ -4324,7 +4409,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.516688235350752,
     "rms_mag": 0.5,
@@ -4341,9 +4426,9 @@
    {
     "x": 102.75,
     "y": 182.59,
-    "ra": 192.91722188432846,
-    "dec": -4.668034332286546,
-    "dra_arcsec": 126.1,
+    "ra": 192.91722188432982,
+    "dec": -4.668034332286193,
+    "dra_arcsec": 126.09,
     "ddec_arcsec": 9.6,
     "snr": 17.5,
     "mag_g_scale": 18.18,
@@ -4381,9 +4466,9 @@
       20.8
      ]
     ],
-    "dist_sigma": 330.907,
+    "dist_sigma": 330.884,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 17.952746505980492,
     "rms_mag": 0.2,
@@ -4400,9 +4485,9 @@
    {
     "x": 120.7,
     "y": 202.32,
-    "ra": 192.90873317916686,
-    "dec": -4.658700235366556,
-    "dra_arcsec": 95.64,
+    "ra": 192.90873317916828,
+    "dec": -4.658700235366209,
+    "dra_arcsec": 95.63,
     "ddec_arcsec": 43.2,
     "snr": 17.1,
     "mag_g_scale": 18.04,
@@ -4440,9 +4525,9 @@
       22.7
      ]
     ],
-    "dist_sigma": 510.544,
+    "dist_sigma": 510.52,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 17.947983551919386,
     "rms_mag": 0.2,
@@ -4459,9 +4544,9 @@
    {
     "x": 182.68,
     "y": 201.93,
-    "ra": 192.87936864777998,
-    "dec": -4.658826002469261,
-    "dra_arcsec": -9.72,
+    "ra": 192.8793686477815,
+    "dec": -4.658826002468858,
+    "dra_arcsec": -9.73,
     "ddec_arcsec": 42.75,
     "snr": 12.8,
     "mag_g_scale": 18.59,
@@ -4499,9 +4584,9 @@
       16.0
      ]
     ],
-    "dist_sigma": 212.718,
+    "dist_sigma": 212.708,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.250024279470964,
     "rms_mag": 0.2,
@@ -4518,9 +4603,9 @@
    {
     "x": 190.44,
     "y": 225.28,
-    "ra": 192.8757054074804,
-    "dec": -4.647793576392674,
-    "dra_arcsec": -22.87,
+    "ra": 192.8757054074819,
+    "dec": -4.647793576392253,
+    "dra_arcsec": -22.88,
     "ddec_arcsec": 82.47,
     "snr": 4.3,
     "mag_g_scale": 19.79,
@@ -4558,7 +4643,7 @@
       7.5
      ]
     ],
-    "dist_sigma": 238.605,
+    "dist_sigma": 238.602,
     "rejected": "Gaia star",
     "note": "",
     "band": "Rc",
@@ -4577,10 +4662,10 @@
    {
     "x": 216.03,
     "y": 226.87,
-    "ra": 192.8635785118301,
-    "dec": -4.647016342303486,
-    "dra_arcsec": -66.38,
-    "ddec_arcsec": 85.26,
+    "ra": 192.86357851183152,
+    "dec": -4.647016342303032,
+    "dra_arcsec": -66.39,
+    "ddec_arcsec": 85.27,
     "snr": 64.9,
     "mag_g_scale": 16.09,
     "conc_rel": 0.84,
@@ -4617,9 +4702,9 @@
       78.1
      ]
     ],
-    "dist_sigma": 770.303,
+    "dist_sigma": 770.388,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 15.888870691276477,
     "rms_mag": 0.2,
@@ -4636,10 +4721,10 @@
    {
     "x": 152.56,
     "y": 230.37,
-    "ra": 192.89365415683162,
-    "dec": -4.645424670039065,
+    "ra": 192.8936541568331,
+    "dec": -4.645424670038684,
     "dra_arcsec": 41.53,
-    "ddec_arcsec": 90.99,
+    "ddec_arcsec": 91.0,
     "snr": 9.0,
     "mag_g_scale": 18.88,
     "conc_rel": 1.0,
@@ -4676,9 +4761,9 @@
       13.3
      ]
     ],
-    "dist_sigma": 530.27,
+    "dist_sigma": 530.322,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 18.626868315775916,
     "rms_mag": 0.3,
@@ -4695,10 +4780,10 @@
    {
     "x": 168.02,
     "y": 231.76,
-    "ra": 192.88633052447094,
-    "dec": -4.644755743948066,
-    "dra_arcsec": 15.26,
-    "ddec_arcsec": 93.4,
+    "ra": 192.88633052447244,
+    "dec": -4.644755743947666,
+    "dra_arcsec": 15.25,
+    "ddec_arcsec": 93.41,
     "snr": 4.8,
     "mag_g_scale": 19.53,
     "conc_rel": 0.69,
@@ -4735,7 +4820,7 @@
       8.8
      ]
     ],
-    "dist_sigma": 139.919,
+    "dist_sigma": 139.931,
     "err_parts": {
      "formal": [
       0.343,
@@ -4770,8 +4855,8 @@
    {
     "x": 206.27,
     "y": 240.36,
-    "ra": 192.86821232022152,
-    "dec": -4.640656890504595,
+    "ra": 192.868212320223,
+    "dec": -4.640656890504135,
     "dra_arcsec": -49.76,
     "ddec_arcsec": 108.16,
     "snr": 92.7,
@@ -4812,7 +4897,7 @@
     ],
     "dist_sigma": 1014.618,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 14.654338141640267,
     "rms_mag": 0.1,
@@ -4829,10 +4914,10 @@
    {
     "x": 147.17,
     "y": 242.75,
-    "ra": 192.89621272378284,
-    "dec": -4.6395830837476755,
-    "dra_arcsec": 50.72,
-    "ddec_arcsec": 112.02,
+    "ra": 192.89621272378432,
+    "dec": -4.639583083747292,
+    "dra_arcsec": 50.71,
+    "ddec_arcsec": 112.03,
     "snr": 4.4,
     "mag_g_scale": 19.78,
     "conc_rel": 0.76,
@@ -4869,9 +4954,9 @@
       7.5
      ]
     ],
-    "dist_sigma": 327.478,
+    "dist_sigma": 327.496,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.585094233543295,
     "rms_mag": 0.5,
@@ -4888,10 +4973,10 @@
    {
     "x": 257.23,
     "y": 244.58,
-    "ra": 192.84406133464248,
-    "dec": -4.638609721630084,
-    "dra_arcsec": -136.41,
-    "ddec_arcsec": 115.52,
+    "ra": 192.84406133464375,
+    "dec": -4.638609721629549,
+    "dra_arcsec": -136.42,
+    "ddec_arcsec": 115.53,
     "snr": 4.1,
     "mag_g_scale": 19.97,
     "conc_rel": 1.58,
@@ -4928,7 +5013,7 @@
       6.7
      ]
     ],
-    "dist_sigma": 167.584,
+    "dist_sigma": 167.597,
     "err_parts": {
      "formal": [
       0.488,
@@ -4963,10 +5048,10 @@
    {
     "x": 193.45,
     "y": 247.49,
-    "ra": 192.87428754469914,
-    "dec": -4.637300231849108,
+    "ra": 192.87428754470065,
+    "dec": -4.637300231848654,
     "dra_arcsec": -27.96,
-    "ddec_arcsec": 120.24,
+    "ddec_arcsec": 120.25,
     "snr": 60.6,
     "mag_g_scale": 16.03,
     "conc_rel": 0.79,
@@ -5003,9 +5088,9 @@
       81.1
      ]
     ],
-    "dist_sigma": 1322.076,
+    "dist_sigma": 1322.193,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 15.851064451119676,
     "rms_mag": 0.2,
@@ -5022,9 +5107,9 @@
    {
     "x": 218.81,
     "y": 254.38,
-    "ra": 192.8622775860059,
-    "dec": -4.6340202639578045,
-    "dra_arcsec": -71.05,
+    "ra": 192.86227758600734,
+    "dec": -4.634020263957302,
+    "dra_arcsec": -71.06,
     "ddec_arcsec": 132.05,
     "snr": 5.8,
     "mag_g_scale": 19.34,
@@ -5062,7 +5147,7 @@
       9.9
      ]
     ],
-    "dist_sigma": 248.977,
+    "dist_sigma": 248.98,
     "err_parts": {
      "formal": [
       0.267,
@@ -5080,7 +5165,7 @@
      ]
     },
     "rejected": "static (present on poss2ukstu_red 1992-05-30)",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Rc",
     "band_mag": 19.10326306885859,
     "rms_mag": 0.3,
@@ -5099,10 +5184,10 @@
    {
     "x": 169.99,
     "y": 170.08,
-    "ra": 190.39146043037007,
-    "dec": -3.9974131492174227,
-    "dra_arcsec": 130.05,
-    "ddec_arcsec": -127.44,
+    "ra": 190.39146043036757,
+    "dec": -3.9974131492192084,
+    "dra_arcsec": 130.07,
+    "ddec_arcsec": -127.45,
     "snr": 5.1,
     "mag_g_scale": 20.28,
     "conc_rel": 0.89,
@@ -5139,9 +5224,9 @@
       4.6
      ]
     ],
-    "dist_sigma": 565.936,
+    "dist_sigma": 565.977,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -5150,10 +5235,10 @@
    {
     "x": 289.51,
     "y": 173.63,
-    "ra": 190.35786837478412,
-    "dec": -3.9967365636349554,
-    "dra_arcsec": 9.42,
-    "ddec_arcsec": -125.0,
+    "ra": 190.35786837478219,
+    "dec": -3.99673656363698,
+    "dra_arcsec": 9.43,
+    "ddec_arcsec": -125.01,
     "snr": 73.4,
     "mag_g_scale": 16.48,
     "conc_rel": 0.64,
@@ -5190,7 +5275,7 @@
       51.1
      ]
     ],
-    "dist_sigma": 498.414,
+    "dist_sigma": 498.446,
     "err_parts": {
      "formal": [
       0.239,
@@ -5208,7 +5293,7 @@
      ]
     },
     "rejected": "",
-    "note": "brighter star within 12\" (centroid may be pulled)",
+    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 19.458477762189638,
     "rms_mag": 0.2,
@@ -5225,9 +5310,9 @@
    {
     "x": 395.15,
     "y": 178.56,
-    "ra": 190.32816638313557,
-    "dec": -3.9956348915554485,
-    "dra_arcsec": -97.25,
+    "ra": 190.32816638313395,
+    "dec": -3.995634891557555,
+    "dra_arcsec": -97.24,
     "ddec_arcsec": -121.04,
     "snr": 6.4,
     "mag_g_scale": 19.99,
@@ -5265,9 +5350,9 @@
       5.5
      ]
     ],
-    "dist_sigma": 1122.535,
+    "dist_sigma": 1122.513,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.94574949668537,
     "rms_mag": 0.3,
@@ -5284,9 +5369,9 @@
    {
     "x": 427.37,
     "y": 177.86,
-    "ra": 190.31911190963564,
-    "dec": -3.9959145000105605,
-    "dra_arcsec": -129.77,
+    "ra": 190.31911190963407,
+    "dec": -3.9959145000126672,
+    "dra_arcsec": -129.75,
     "ddec_arcsec": -122.05,
     "snr": 4.1,
     "mag_g_scale": 20.63,
@@ -5324,7 +5409,7 @@
       3.7
      ]
     ],
-    "dist_sigma": 305.062,
+    "dist_sigma": 305.045,
     "err_parts": {
      "formal": [
       0.155,
@@ -5342,7 +5427,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.287621088151845,
     "rms_mag": 0.3,
@@ -5359,10 +5444,10 @@
    {
     "x": 206.45,
     "y": 179.06,
-    "ra": 190.38119401352358,
-    "dec": -3.994997654603132,
-    "dra_arcsec": 93.18,
-    "ddec_arcsec": -118.74,
+    "ra": 190.3811940135213,
+    "dec": -3.994997654605031,
+    "dra_arcsec": 93.2,
+    "ddec_arcsec": -118.75,
     "snr": 102.0,
     "mag_g_scale": 16.29,
     "conc_rel": 0.89,
@@ -5399,9 +5484,9 @@
       57.7
      ]
     ],
-    "dist_sigma": 1167.409,
+    "dist_sigma": 1167.472,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 17.319530122529763,
     "rms_mag": 0.2,
@@ -5418,10 +5503,10 @@
    {
     "x": 239.76,
     "y": 184.0,
-    "ra": 190.37182249786608,
-    "dec": -3.9937036544249818,
-    "dra_arcsec": 59.53,
-    "ddec_arcsec": -114.08,
+    "ra": 190.37182249786395,
+    "dec": -3.993703654426957,
+    "dra_arcsec": 59.54,
+    "ddec_arcsec": -114.09,
     "snr": 5.7,
     "mag_g_scale": 20.18,
     "conc_rel": 1.18,
@@ -5468,7 +5553,7 @@
      ]
     },
     "amp_one_source": 581.7603332329362,
-    "dist_sigma": 228.978,
+    "dist_sigma": 228.999,
     "err_parts": {
      "formal": [
       0.296,
@@ -5490,7 +5575,7 @@
      ]
     },
     "rejected": "",
-    "note": "blended: fitted jointly with a source 7.2\" away; not shown absent on any other-date plate",
+    "note": "blended: fitted jointly with a source 7.2\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.127307391446806,
     "rms_mag": 0.3,
@@ -5507,10 +5592,10 @@
    {
     "x": 247.5,
     "y": 183.92,
-    "ra": 190.3696477070906,
-    "dec": -3.993744710820934,
-    "dra_arcsec": 51.72,
-    "ddec_arcsec": -114.23,
+    "ra": 190.3696477070885,
+    "dec": -3.993744710822922,
+    "dra_arcsec": 51.73,
+    "ddec_arcsec": -114.24,
     "snr": 4.9,
     "mag_g_scale": 20.29,
     "conc_rel": 0.76,
@@ -5547,7 +5632,7 @@
       4.5
      ]
     ],
-    "dist_sigma": 249.674,
+    "dist_sigma": 249.696,
     "err_parts": {
      "formal": [
       0.213,
@@ -5565,7 +5650,7 @@
      ]
     },
     "rejected": "static (present on poss2ukstu_ir 1997-03-31)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.156775059275223,
     "rms_mag": 0.3,
@@ -5582,10 +5667,10 @@
    {
     "x": 258.26,
     "y": 184.25,
-    "ra": 190.3666232635403,
-    "dec": -3.993680632700641,
-    "dra_arcsec": 40.86,
-    "ddec_arcsec": -114.0,
+    "ra": 190.36662326353823,
+    "dec": -3.993680632702645,
+    "dra_arcsec": 40.87,
+    "ddec_arcsec": -114.01,
     "snr": 9.2,
     "mag_g_scale": 19.34,
     "conc_rel": 0.97,
@@ -5622,7 +5707,7 @@
       8.3
      ]
     ],
-    "dist_sigma": 349.305,
+    "dist_sigma": 349.333,
     "err_parts": {
      "formal": [
       0.223,
@@ -5640,7 +5725,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.78593877860389,
     "rms_mag": 0.3,
@@ -5657,9 +5742,9 @@
    {
     "x": 278.39,
     "y": 185.84,
-    "ra": 190.36096426546118,
-    "dec": -3.9932905638651417,
-    "dra_arcsec": 20.53,
+    "ra": 190.36096426545924,
+    "dec": -3.9932905638671765,
+    "dra_arcsec": 20.55,
     "ddec_arcsec": -112.6,
     "snr": 53.6,
     "mag_g_scale": 16.87,
@@ -5697,7 +5782,7 @@
       39.9
      ]
     ],
-    "dist_sigma": 300.801,
+    "dist_sigma": 300.794,
     "err_parts": {
      "formal": [
       0.354,
@@ -5715,7 +5800,7 @@
      ]
     },
     "rejected": "",
-    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate",
+    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.258798909050594,
     "rms_mag": 0.2,
@@ -5732,10 +5817,10 @@
    {
     "x": 336.51,
     "y": 187.28,
-    "ra": 190.34462654648993,
-    "dec": -3.9930414268070096,
-    "dra_arcsec": -38.14,
-    "ddec_arcsec": -111.7,
+    "ra": 190.34462654648817,
+    "dec": -3.993041426809101,
+    "dra_arcsec": -38.13,
+    "ddec_arcsec": -111.71,
     "snr": 6.0,
     "mag_g_scale": 20.05,
     "conc_rel": 0.88,
@@ -5772,7 +5857,7 @@
       5.3
      ]
     ],
-    "dist_sigma": 221.079,
+    "dist_sigma": 221.092,
     "err_parts": {
      "formal": [
       0.189,
@@ -5790,7 +5875,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.219163012940793,
     "rms_mag": 0.3,
@@ -5807,10 +5892,10 @@
    {
     "x": 266.27,
     "y": 192.64,
-    "ra": 190.3643529473521,
-    "dec": -3.9913561873918386,
-    "dra_arcsec": 32.7,
-    "ddec_arcsec": -105.63,
+    "ra": 190.36435294735006,
+    "dec": -3.9913561873938694,
+    "dra_arcsec": 32.72,
+    "ddec_arcsec": -105.64,
     "snr": 18.1,
     "mag_g_scale": 18.41,
     "conc_rel": 0.71,
@@ -5847,7 +5932,7 @@
       15.0
      ]
     ],
-    "dist_sigma": 398.419,
+    "dist_sigma": 398.446,
     "err_parts": {
      "formal": [
       0.245,
@@ -5882,10 +5967,10 @@
    {
     "x": 256.73,
     "y": 194.54,
-    "ra": 190.36702937996193,
-    "dec": -3.9907967421693247,
-    "dra_arcsec": 42.32,
-    "ddec_arcsec": -103.62,
+    "ra": 190.3670293799599,
+    "dec": -3.990796742171346,
+    "dra_arcsec": 42.33,
+    "ddec_arcsec": -103.63,
     "snr": 10.3,
     "mag_g_scale": 19.11,
     "conc_rel": 0.76,
@@ -5922,7 +6007,7 @@
       9.6
      ]
     ],
-    "dist_sigma": 303.847,
+    "dist_sigma": 303.875,
     "err_parts": {
      "formal": [
       0.204,
@@ -5940,7 +6025,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.7330889781828,
     "rms_mag": 0.3,
@@ -5957,10 +6042,10 @@
    {
     "x": 247.51,
     "y": 196.26,
-    "ra": 190.36961571379746,
-    "dec": -3.990291515220343,
-    "dra_arcsec": 51.6,
-    "ddec_arcsec": -101.8,
+    "ra": 190.36961571379535,
+    "dec": -3.9902915152223546,
+    "dra_arcsec": 51.62,
+    "ddec_arcsec": -101.81,
     "snr": 6.3,
     "mag_g_scale": 19.89,
     "conc_rel": 0.97,
@@ -5997,7 +6082,7 @@
       5.9
      ]
     ],
-    "dist_sigma": 226.104,
+    "dist_sigma": 226.128,
     "err_parts": {
      "formal": [
       0.237,
@@ -6015,7 +6100,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.15509248194936,
     "rms_mag": 0.3,
@@ -6032,10 +6117,10 @@
    {
     "x": 284.94,
     "y": 197.67,
-    "ra": 190.35909448790397,
-    "dec": -3.9899972364934135,
-    "dra_arcsec": 13.82,
-    "ddec_arcsec": -100.74,
+    "ra": 190.359094487902,
+    "dec": -3.9899972364954754,
+    "dra_arcsec": 13.83,
+    "ddec_arcsec": -100.75,
     "snr": 54.6,
     "mag_g_scale": 16.87,
     "conc_rel": 0.62,
@@ -6072,7 +6157,7 @@
       39.9
      ]
     ],
-    "dist_sigma": 410.488,
+    "dist_sigma": 410.521,
     "err_parts": {
      "formal": [
       0.231,
@@ -6107,9 +6192,9 @@
    {
     "x": 172.7,
     "y": 210.56,
-    "ra": 190.39059534000367,
-    "dec": -3.98609215899601,
-    "dra_arcsec": 126.95,
+    "ra": 190.39059534000125,
+    "dec": -3.98609215899792,
+    "dra_arcsec": 126.96,
     "ddec_arcsec": -86.69,
     "snr": 4.3,
     "mag_g_scale": 20.45,
@@ -6147,7 +6232,7 @@
       4.1
      ]
     ],
-    "dist_sigma": 172.057,
+    "dist_sigma": 172.066,
     "err_parts": {
      "formal": [
       0.202,
@@ -6165,7 +6250,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -6174,10 +6259,10 @@
    {
     "x": 198.68,
     "y": 209.92,
-    "ra": 190.38329957322475,
-    "dec": -3.9863383670901995,
-    "dra_arcsec": 100.75,
-    "ddec_arcsec": -87.57,
+    "ra": 190.38329957322242,
+    "dec": -3.986338367092159,
+    "dra_arcsec": 100.76,
+    "ddec_arcsec": -87.58,
     "snr": 5.2,
     "mag_g_scale": 20.28,
     "conc_rel": 0.98,
@@ -6214,7 +6299,7 @@
       4.6
      ]
     ],
-    "dist_sigma": 208.295,
+    "dist_sigma": 208.318,
     "err_parts": {
      "formal": [
       0.171,
@@ -6232,7 +6317,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.168328082455762,
     "rms_mag": 0.3,
@@ -6249,9 +6334,9 @@
    {
     "x": 387.37,
     "y": 209.68,
-    "ra": 190.33027827647774,
-    "dec": -3.986903600263132,
-    "dra_arcsec": -89.67,
+    "ra": 190.33027827647604,
+    "dec": -3.986903600265247,
+    "dra_arcsec": -89.65,
     "ddec_arcsec": -89.61,
     "snr": 6.7,
     "mag_g_scale": 20.02,
@@ -6289,9 +6374,9 @@
       5.4
      ]
     ],
-    "dist_sigma": 1006.807,
+    "dist_sigma": 1006.757,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.909264279630175,
     "rms_mag": 0.3,
@@ -6308,10 +6393,10 @@
    {
     "x": 270.91,
     "y": 212.57,
-    "ra": 190.36299887658308,
-    "dec": -3.9857899452161125,
-    "dra_arcsec": 27.84,
-    "ddec_arcsec": -85.59,
+    "ra": 190.3629988765811,
+    "dec": -3.9857899452181766,
+    "dra_arcsec": 27.85,
+    "ddec_arcsec": -85.6,
     "snr": 5.2,
     "mag_g_scale": 20.03,
     "conc_rel": 0.76,
@@ -6348,7 +6433,7 @@
       5.4
      ]
     ],
-    "dist_sigma": 109.5,
+    "dist_sigma": 109.514,
     "err_parts": {
      "formal": [
       0.449,
@@ -6366,7 +6451,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -6375,9 +6460,9 @@
    {
     "x": 248.3,
     "y": 214.13,
-    "ra": 190.3693484667278,
-    "dec": -3.9852928909349323,
-    "dra_arcsec": 50.64,
+    "ra": 190.3693484667257,
+    "dec": -3.9852928909369743,
+    "dra_arcsec": 50.66,
     "ddec_arcsec": -83.81,
     "snr": 6.9,
     "mag_g_scale": 19.87,
@@ -6415,7 +6500,7 @@
       5.9
      ]
     ],
-    "dist_sigma": 216.358,
+    "dist_sigma": 216.36,
     "err_parts": {
      "formal": [
       0.227,
@@ -6433,7 +6518,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.041367319018505,
     "rms_mag": 0.3,
@@ -6450,9 +6535,9 @@
    {
     "x": 325.0,
     "y": 216.39,
-    "ra": 190.34779038562863,
-    "dec": -3.9848632012327325,
-    "dra_arcsec": -26.78,
+    "ra": 190.34779038562678,
+    "dec": -3.984863201234839,
+    "dra_arcsec": -26.76,
     "ddec_arcsec": -82.26,
     "snr": 12.2,
     "mag_g_scale": 19.12,
@@ -6500,9 +6585,9 @@
      ]
     },
     "amp_one_source": 1506.2079361871113,
-    "dist_sigma": 769.538,
+    "dist_sigma": 769.492,
     "rejected": "Gaia star",
-    "note": "blended: fitted jointly with a source 6.3\" away; not shown absent on any other-date plate",
+    "note": "blended: fitted jointly with a source 6.3\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.291379537575324,
     "rms_mag": 0.3,
@@ -6519,10 +6604,10 @@
    {
     "x": 289.69,
     "y": 218.47,
-    "ra": 190.3577068296622,
-    "dec": -3.9841890294015485,
-    "dra_arcsec": 8.84,
-    "ddec_arcsec": -79.83,
+    "ra": 190.35770682966026,
+    "dec": -3.9841890294036353,
+    "dra_arcsec": 8.85,
+    "ddec_arcsec": -79.84,
     "snr": 5.0,
     "mag_g_scale": 20.24,
     "conc_rel": 0.87,
@@ -6559,7 +6644,7 @@
       4.7
      ]
     ],
-    "dist_sigma": 187.923,
+    "dist_sigma": 187.944,
     "err_parts": {
      "formal": [
       0.211,
@@ -6577,7 +6662,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.08025172336576,
     "rms_mag": 0.3,
@@ -6594,10 +6679,10 @@
    {
     "x": 392.14,
     "y": 218.55,
-    "ra": 190.32891664377226,
-    "dec": -3.9844336246570644,
-    "dra_arcsec": -94.56,
-    "ddec_arcsec": -80.71,
+    "ra": 190.32891664377055,
+    "dec": -3.9844336246591747,
+    "dra_arcsec": -94.54,
+    "ddec_arcsec": -80.72,
     "snr": 23.4,
     "mag_g_scale": 18.33,
     "conc_rel": 1.05,
@@ -6634,9 +6719,9 @@
       15.8
      ]
     ],
-    "dist_sigma": 1335.528,
+    "dist_sigma": 1335.583,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 19.787127347661503,
     "rms_mag": 0.2,
@@ -6653,10 +6738,10 @@
    {
     "x": 321.59,
     "y": 222.27,
-    "ra": 190.34873461751096,
-    "dec": -3.9832077981541354,
-    "dra_arcsec": -23.39,
-    "ddec_arcsec": -76.3,
+    "ra": 190.3487346175091,
+    "dec": -3.983207798156241,
+    "dra_arcsec": -23.37,
+    "ddec_arcsec": -76.31,
     "snr": 6.9,
     "mag_g_scale": 20.36,
     "conc_rel": 1.95,
@@ -6703,7 +6788,7 @@
      ]
     },
     "amp_one_source": 688.8399641689593,
-    "dist_sigma": 178.11,
+    "dist_sigma": 178.117,
     "err_parts": {
      "formal": [
       0.329,
@@ -6725,7 +6810,7 @@
      ]
     },
     "rejected": "",
-    "note": "brighter star within 12\" (centroid may be pulled); blended: fitted jointly with a source 6.3\" away; not shown absent on any other-date plate",
+    "note": "brighter star within 12\" (centroid may be pulled); blended: fitted jointly with a source 6.3\" away; not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.973961417359206,
     "rms_mag": 0.3,
@@ -6742,10 +6827,10 @@
    {
     "x": 264.62,
     "y": 222.41,
-    "ra": 190.36474209298342,
-    "dec": -3.9830190446383344,
-    "dra_arcsec": 34.1,
-    "ddec_arcsec": -75.62,
+    "ra": 190.36474209298143,
+    "dec": -3.9830190446404004,
+    "dra_arcsec": 34.12,
+    "ddec_arcsec": -75.63,
     "snr": 4.3,
     "mag_g_scale": 20.48,
     "conc_rel": 0.99,
@@ -6782,7 +6867,7 @@
       4.0
      ]
     ],
-    "dist_sigma": 132.228,
+    "dist_sigma": 132.248,
     "err_parts": {
      "formal": [
       0.195,
@@ -6800,7 +6885,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.304635185028786,
     "rms_mag": 0.3,
@@ -6817,9 +6902,9 @@
    {
     "x": 280.38,
     "y": 227.29,
-    "ra": 190.36030056137784,
-    "dec": -3.981695748578429,
-    "dra_arcsec": 18.15,
+    "ra": 190.36030056137588,
+    "dec": -3.9816957485805116,
+    "dra_arcsec": 18.16,
     "ddec_arcsec": -70.86,
     "snr": 4.9,
     "mag_g_scale": 20.27,
@@ -6857,7 +6942,7 @@
       4.6
      ]
     ],
-    "dist_sigma": 174.3,
+    "dist_sigma": 174.298,
     "err_parts": {
      "formal": [
       0.152,
@@ -6875,7 +6960,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.10007736742293,
     "rms_mag": 0.3,
@@ -6892,10 +6977,10 @@
    {
     "x": 398.28,
     "y": 235.91,
-    "ra": 190.3271484652573,
-    "dec": -3.9795908536830273,
-    "dra_arcsec": -100.91,
-    "ddec_arcsec": -63.28,
+    "ra": 190.32714846525556,
+    "dec": -3.9795908536851194,
+    "dra_arcsec": -100.9,
+    "ddec_arcsec": -63.29,
     "snr": 5.0,
     "mag_g_scale": 20.28,
     "conc_rel": 1.1,
@@ -6932,7 +7017,7 @@
       4.6
      ]
     ],
-    "dist_sigma": 217.92,
+    "dist_sigma": 217.925,
     "err_parts": {
      "formal": [
       0.209,
@@ -6950,7 +7035,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.18697610471059,
     "rms_mag": 0.3,
@@ -6967,9 +7052,9 @@
    {
     "x": 267.64,
     "y": 236.1,
-    "ra": 190.36385881847156,
-    "dec": -3.9791955546858313,
-    "dra_arcsec": 30.93,
+    "ra": 190.36385881846954,
+    "dec": -3.979195554687907,
+    "dra_arcsec": 30.94,
     "ddec_arcsec": -61.86,
     "snr": 4.2,
     "mag_g_scale": 20.58,
@@ -7007,7 +7092,7 @@
       3.8
      ]
     ],
-    "dist_sigma": 73.49,
+    "dist_sigma": 73.494,
     "err_parts": {
      "formal": [
       0.243,
@@ -7025,7 +7110,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -7034,10 +7119,10 @@
    {
     "x": 304.73,
     "y": 242.91,
-    "ra": 190.3534200289117,
-    "dec": -3.9773889096786794,
-    "dra_arcsec": -6.56,
-    "ddec_arcsec": -55.35,
+    "ra": 190.3534200289098,
+    "dec": -3.9773889096807755,
+    "dra_arcsec": -6.55,
+    "ddec_arcsec": -55.36,
     "snr": 4.8,
     "mag_g_scale": 20.69,
     "conc_rel": 1.34,
@@ -7074,7 +7159,7 @@
       3.5
      ]
     ],
-    "dist_sigma": 134.372,
+    "dist_sigma": 134.392,
     "err_parts": {
      "formal": [
       0.122,
@@ -7092,7 +7177,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.112854589977523,
     "rms_mag": 0.3,
@@ -7109,10 +7194,10 @@
    {
     "x": 335.05,
     "y": 247.16,
-    "ra": 190.34488874905736,
-    "dec": -3.9762781378334098,
-    "dra_arcsec": -37.2,
-    "ddec_arcsec": -51.35,
+    "ra": 190.3448887490555,
+    "dec": -3.9762781378355077,
+    "dra_arcsec": -37.18,
+    "ddec_arcsec": -51.36,
     "snr": 6.4,
     "mag_g_scale": 20.03,
     "conc_rel": 0.99,
@@ -7149,7 +7234,7 @@
       5.4
      ]
     ],
-    "dist_sigma": 150.576,
+    "dist_sigma": 150.58,
     "err_parts": {
      "formal": [
       0.103,
@@ -7167,7 +7252,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.02512594417747,
     "rms_mag": 0.3,
@@ -7184,9 +7269,9 @@
    {
     "x": 206.03,
     "y": 265.27,
-    "ra": 190.38109401893877,
-    "dec": -3.9708682669034023,
-    "dra_arcsec": 92.83,
+    "ra": 190.38109401893658,
+    "dec": -3.9708682669054203,
+    "dra_arcsec": 92.84,
     "ddec_arcsec": -31.88,
     "snr": 4.1,
     "mag_g_scale": 20.64,
@@ -7224,7 +7309,7 @@
       3.6
      ]
     ],
-    "dist_sigma": 116.244,
+    "dist_sigma": 116.255,
     "err_parts": {
      "formal": [
       0.182,
@@ -7242,7 +7327,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -7251,10 +7336,10 @@
    {
     "x": 255.85,
     "y": 280.18,
-    "ra": 190.3670614675857,
-    "dec": -3.9668281076536513,
-    "dra_arcsec": 42.43,
-    "ddec_arcsec": -17.33,
+    "ra": 190.36706146758368,
+    "dec": -3.9668281076556955,
+    "dra_arcsec": 42.45,
+    "ddec_arcsec": -17.34,
     "snr": 33.9,
     "mag_g_scale": 18.01,
     "conc_rel": 1.29,
@@ -7291,7 +7376,7 @@
       19.3
      ]
     ],
-    "dist_sigma": 86.154,
+    "dist_sigma": 86.199,
     "err_parts": {
      "formal": [
       0.075,
@@ -7326,10 +7411,10 @@
    {
     "x": 423.75,
     "y": 280.4,
-    "ra": 190.3198806361931,
-    "dec": -3.9672069442566023,
-    "dra_arcsec": -127.01,
-    "ddec_arcsec": -18.7,
+    "ra": 190.31988063619127,
+    "dec": -3.967206944258571,
+    "dra_arcsec": -127.0,
+    "ddec_arcsec": -18.71,
     "snr": 4.0,
     "mag_g_scale": 21.16,
     "conc_rel": 2.16,
@@ -7366,9 +7451,9 @@
       2.6
      ]
     ],
-    "dist_sigma": 303.714,
+    "dist_sigma": 303.724,
     "rejected": "too concentrated for a star image (flaw?)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.271029042903606,
     "rms_mag": 0.3,
@@ -7385,10 +7470,10 @@
    {
     "x": 415.7,
     "y": 286.29,
-    "ra": 190.32212773047561,
-    "dec": -3.965537831311697,
-    "dra_arcsec": -118.94,
-    "ddec_arcsec": -12.69,
+    "ra": 190.32212773047377,
+    "dec": -3.965537831313658,
+    "dra_arcsec": -118.93,
+    "ddec_arcsec": -12.7,
     "snr": 5.5,
     "mag_g_scale": 20.04,
     "conc_rel": 0.77,
@@ -7425,7 +7510,7 @@
       5.3
      ]
     ],
-    "dist_sigma": 157.391,
+    "dist_sigma": 157.385,
     "err_parts": {
      "formal": [
       0.141,
@@ -7443,7 +7528,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.22353966173068,
     "rms_mag": 0.3,
@@ -7460,9 +7545,9 @@
    {
     "x": 218.42,
     "y": 290.35,
-    "ra": 190.3775488341062,
-    "dec": -3.9638847760035496,
-    "dra_arcsec": 80.1,
+    "ra": 190.3775488341041,
+    "dec": -3.9638847760055627,
+    "dra_arcsec": 80.11,
     "ddec_arcsec": -6.74,
     "snr": 4.2,
     "mag_g_scale": 20.48,
@@ -7500,7 +7585,7 @@
       4.0
      ]
     ],
-    "dist_sigma": 100.458,
+    "dist_sigma": 100.471,
     "err_parts": {
      "formal": [
       0.205,
@@ -7518,7 +7603,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.26110202222112,
     "rms_mag": 0.3,
@@ -7535,10 +7620,10 @@
    {
     "x": 325.73,
     "y": 293.45,
-    "ra": 190.3473925999862,
-    "dec": -3.9633008870224202,
-    "dra_arcsec": -28.21,
-    "ddec_arcsec": -4.63,
+    "ra": 190.34739259998432,
+    "dec": -3.9633008870244395,
+    "dra_arcsec": -28.19,
+    "ddec_arcsec": -4.64,
     "snr": 4.6,
     "mag_g_scale": 20.3,
     "conc_rel": 1.0,
@@ -7575,7 +7660,7 @@
       4.5
      ]
     ],
-    "dist_sigma": 39.568,
+    "dist_sigma": 39.548,
     "err_parts": {
      "formal": [
       0.223,
@@ -7593,7 +7678,7 @@
      ]
     },
     "rejected": "known object 409671 2005 YY236",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -7602,9 +7687,9 @@
    {
     "x": 355.8,
     "y": 291.9,
-    "ra": 190.33894740185838,
-    "dec": -3.9638128824917342,
-    "dra_arcsec": -58.54,
+    "ra": 190.33894740185653,
+    "dec": -3.963812882493739,
+    "dra_arcsec": -58.52,
     "ddec_arcsec": -6.48,
     "snr": 5.6,
     "mag_g_scale": 20.14,
@@ -7642,7 +7727,7 @@
       5.0
      ]
     ],
-    "dist_sigma": 83.347,
+    "dist_sigma": 83.32,
     "err_parts": {
      "formal": [
       0.203,
@@ -7660,7 +7745,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.23760148571387,
     "rms_mag": 0.3,
@@ -7677,10 +7762,10 @@
    {
     "x": 270.71,
     "y": 296.59,
-    "ra": 190.3628444183722,
-    "dec": -3.9622771156501106,
-    "dra_arcsec": 27.29,
-    "ddec_arcsec": -0.95,
+    "ra": 190.3628444183702,
+    "dec": -3.9622771156521335,
+    "dra_arcsec": 27.3,
+    "ddec_arcsec": -0.96,
     "snr": 128.0,
     "mag_g_scale": 15.78,
     "conc_rel": 0.71,
@@ -7717,9 +7802,9 @@
       79.7
      ]
     ],
-    "dist_sigma": 77.786,
+    "dist_sigma": 77.743,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 16.70903374010306,
     "rms_mag": 0.2,
@@ -7736,10 +7821,10 @@
    {
     "x": 297.93,
     "y": 297.91,
-    "ra": 190.35519190948924,
-    "dec": -3.9619775875126,
-    "dra_arcsec": -0.2,
-    "ddec_arcsec": 0.13,
+    "ra": 190.3551919094873,
+    "dec": -3.9619775875146184,
+    "dra_arcsec": -0.18,
+    "ddec_arcsec": 0.12,
     "snr": 14.3,
     "mag_g_scale": 19.03,
     "conc_rel": 1.02,
@@ -7776,7 +7861,7 @@
       10.1
      ]
     ],
-    "dist_sigma": 0.533,
+    "dist_sigma": 0.491,
     "err_parts": {
      "formal": [
       0.078,
@@ -7811,10 +7896,10 @@
    {
     "x": 352.88,
     "y": 311.04,
-    "ra": 190.33972109501985,
-    "dec": -3.958449488606845,
-    "dra_arcsec": -55.76,
-    "ddec_arcsec": 12.83,
+    "ra": 190.33972109501795,
+    "dec": -3.9584494886087933,
+    "dra_arcsec": -55.74,
+    "ddec_arcsec": 12.82,
     "snr": 5.2,
     "mag_g_scale": 20.45,
     "conc_rel": 1.24,
@@ -7851,7 +7936,7 @@
       4.1
      ]
     ],
-    "dist_sigma": 79.176,
+    "dist_sigma": 79.146,
     "err_parts": {
      "formal": [
       0.142,
@@ -7869,7 +7954,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.131971606654798,
     "rms_mag": 0.3,
@@ -7886,9 +7971,9 @@
    {
     "x": 239.18,
     "y": 315.19,
-    "ra": 190.3716530346467,
-    "dec": -3.9569875356551765,
-    "dra_arcsec": 58.92,
+    "ra": 190.37165303464468,
+    "dec": -3.9569875356571553,
+    "dra_arcsec": 58.94,
     "ddec_arcsec": 18.09,
     "snr": 7.4,
     "mag_g_scale": 19.83,
@@ -7926,7 +8011,7 @@
       6.1
      ]
     ],
-    "dist_sigma": 124.624,
+    "dist_sigma": 124.655,
     "err_parts": {
      "formal": [
       0.136,
@@ -7944,7 +8029,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.935935515754522,
     "rms_mag": 0.3,
@@ -7961,10 +8046,10 @@
    {
     "x": 304.13,
     "y": 329.13,
-    "ra": 190.35337047150432,
-    "dec": -3.953259161358455,
-    "dra_arcsec": -6.74,
-    "ddec_arcsec": 31.52,
+    "ra": 190.35337047150242,
+    "dec": -3.9532591613603794,
+    "dra_arcsec": -6.72,
+    "ddec_arcsec": 31.51,
     "snr": 137.7,
     "mag_g_scale": 15.6,
     "conc_rel": 0.57,
@@ -8001,9 +8086,9 @@
       89.4
      ]
     ],
-    "dist_sigma": 175.309,
+    "dist_sigma": 175.276,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 17.636396724370844,
     "rms_mag": 0.2,
@@ -8020,10 +8105,10 @@
    {
     "x": 188.46,
     "y": 334.95,
-    "ra": 190.38584972927117,
-    "dec": -3.9513226204367093,
-    "dra_arcsec": 109.91,
-    "ddec_arcsec": 38.49,
+    "ra": 190.38584972926904,
+    "dec": -3.951322620438626,
+    "dra_arcsec": 109.92,
+    "ddec_arcsec": 38.48,
     "snr": 5.2,
     "mag_g_scale": 20.11,
     "conc_rel": 0.86,
@@ -8060,7 +8145,7 @@
       5.1
      ]
     ],
-    "dist_sigma": 192.005,
+    "dist_sigma": 192.008,
     "err_parts": {
      "formal": [
       0.165,
@@ -8078,7 +8163,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.212823326005953,
     "rms_mag": 0.3,
@@ -8095,10 +8180,10 @@
    {
     "x": 365.18,
     "y": 375.81,
-    "ra": 190.33610173144922,
-    "dec": -3.940357540593784,
-    "dra_arcsec": -68.76,
-    "ddec_arcsec": 77.96,
+    "ra": 190.33610173144726,
+    "dec": -3.940357540595414,
+    "dra_arcsec": -68.74,
+    "ddec_arcsec": 77.95,
     "snr": 6.0,
     "mag_g_scale": 20.99,
     "conc_rel": 2.5,
@@ -8135,9 +8220,9 @@
       2.9
      ]
     ],
-    "dist_sigma": 387.789,
+    "dist_sigma": 387.748,
     "rejected": "too concentrated for a star image (flaw?)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.914336279950085,
     "rms_mag": 0.3,
@@ -8154,10 +8239,10 @@
    {
     "x": 213.03,
     "y": 380.27,
-    "ra": 190.37882998349724,
-    "dec": -3.938707516615226,
-    "dra_arcsec": 84.7,
-    "ddec_arcsec": 83.9,
+    "ra": 190.37882998349522,
+    "dec": -3.9387075166169927,
+    "dra_arcsec": 84.71,
+    "ddec_arcsec": 83.89,
     "snr": 4.2,
     "mag_g_scale": 20.5,
     "conc_rel": 0.81,
@@ -8194,7 +8279,7 @@
       4.0
      ]
     ],
-    "dist_sigma": 228.613,
+    "dist_sigma": 228.604,
     "err_parts": {
      "formal": [
       0.154,
@@ -8212,7 +8297,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.198973160054827,
     "rms_mag": 0.3,
@@ -8229,10 +8314,10 @@
    {
     "x": 366.67,
     "y": 384.75,
-    "ra": 190.33565949576376,
-    "dec": -3.9378608984167136,
-    "dra_arcsec": -70.35,
-    "ddec_arcsec": 86.95,
+    "ra": 190.3356594957618,
+    "dec": -3.937860898418287,
+    "dra_arcsec": -70.33,
+    "ddec_arcsec": 86.94,
     "snr": 4.3,
     "mag_g_scale": 20.33,
     "conc_rel": 0.78,
@@ -8269,7 +8354,7 @@
       4.4
      ]
     ],
-    "dist_sigma": 164.136,
+    "dist_sigma": 164.111,
     "err_parts": {
      "formal": [
       0.221,
@@ -8287,7 +8372,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -8296,10 +8381,10 @@
    {
     "x": 235.75,
     "y": 387.71,
-    "ra": 190.37243126939734,
-    "dec": -3.9366855069615845,
-    "dra_arcsec": 61.72,
-    "ddec_arcsec": 91.18,
+    "ra": 190.37243126939535,
+    "dec": -3.9366855069633067,
+    "dra_arcsec": 61.73,
+    "ddec_arcsec": 91.17,
     "snr": 4.0,
     "mag_g_scale": 20.86,
     "conc_rel": 1.21,
@@ -8336,7 +8421,7 @@
       3.2
      ]
     ],
-    "dist_sigma": 203.199,
+    "dist_sigma": 203.192,
     "err_parts": {
      "formal": [
       0.12,
@@ -8354,7 +8439,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.216137253045027,
     "rms_mag": 0.3,
@@ -8371,10 +8456,10 @@
    {
     "x": 330.14,
     "y": 388.33,
-    "ra": 190.3459128158683,
-    "dec": -3.936761870939388,
-    "dra_arcsec": -33.52,
-    "ddec_arcsec": 90.91,
+    "ra": 190.34591281586634,
+    "dec": -3.9367618709410035,
+    "dra_arcsec": -33.51,
+    "ddec_arcsec": 90.9,
     "snr": 11.6,
     "mag_g_scale": 19.09,
     "conc_rel": 0.86,
@@ -8411,7 +8496,7 @@
       9.7
      ]
     ],
-    "dist_sigma": 366.511,
+    "dist_sigma": 366.475,
     "err_parts": {
      "formal": [
       0.118,
@@ -8446,9 +8531,9 @@
    {
     "x": 352.68,
     "y": 388.78,
-    "ra": 190.33957974329718,
-    "dec": -3.9366954835320893,
-    "dra_arcsec": -56.27,
+    "ra": 190.33957974329522,
+    "dec": -3.9366954835336645,
+    "dra_arcsec": -56.25,
     "ddec_arcsec": 91.14,
     "snr": 52.0,
     "mag_g_scale": 17.25,
@@ -8486,9 +8571,9 @@
       31.3
      ]
     ],
-    "dist_sigma": 1041.118,
+    "dist_sigma": 1041.184,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 18.749567852298917,
     "rms_mag": 0.2,
@@ -8505,10 +8590,10 @@
    {
     "x": 381.22,
     "y": 404.23,
-    "ra": 190.33152179698325,
-    "dec": -3.932446827635653,
-    "dra_arcsec": -85.21,
-    "ddec_arcsec": 106.44,
+    "ra": 190.33152179698124,
+    "dec": -3.9324468276370665,
+    "dra_arcsec": -85.19,
+    "ddec_arcsec": 106.43,
     "snr": 4.2,
     "mag_g_scale": 20.54,
     "conc_rel": 0.93,
@@ -8545,7 +8630,7 @@
       3.9
      ]
     ],
-    "dist_sigma": 175.286,
+    "dist_sigma": 175.262,
     "err_parts": {
      "formal": [
       0.173,
@@ -8563,7 +8648,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -8572,10 +8657,10 @@
    {
     "x": 355.41,
     "y": 406.81,
-    "ra": 190.3387679501955,
-    "dec": -3.9316582023370334,
-    "dra_arcsec": -59.18,
-    "ddec_arcsec": 109.28,
+    "ra": 190.3387679501935,
+    "dec": -3.931658202338486,
+    "dra_arcsec": -59.17,
+    "ddec_arcsec": 109.27,
     "snr": 4.5,
     "mag_g_scale": 20.54,
     "conc_rel": 1.16,
@@ -8612,7 +8697,7 @@
       3.9
      ]
     ],
-    "dist_sigma": 234.838,
+    "dist_sigma": 234.816,
     "err_parts": {
      "formal": [
       0.156,
@@ -8630,7 +8715,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 21.120875981657008,
     "rms_mag": 0.3,
@@ -8647,9 +8732,9 @@
    {
     "x": 231.49,
     "y": 409.21,
-    "ra": 190.37357195916286,
-    "dec": -3.9306600777479974,
-    "dra_arcsec": 65.82,
+    "ra": 190.3735719591609,
+    "dec": -3.930660077749612,
+    "dra_arcsec": 65.83,
     "ddec_arcsec": 112.87,
     "snr": 16.6,
     "mag_g_scale": 18.79,
@@ -8687,9 +8772,9 @@
       11.8
      ]
     ],
-    "dist_sigma": 1611.011,
+    "dist_sigma": 1611.044,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.155250333379268,
     "rms_mag": 0.2,
@@ -8706,10 +8791,10 @@
    {
     "x": 196.62,
     "y": 412.82,
-    "ra": 190.38335369120125,
-    "dec": -3.9295584081428645,
-    "dra_arcsec": 100.95,
-    "ddec_arcsec": 116.84,
+    "ra": 190.38335369119923,
+    "dec": -3.9295584081444828,
+    "dra_arcsec": 100.96,
+    "ddec_arcsec": 116.83,
     "snr": 10.3,
     "mag_g_scale": 19.28,
     "conc_rel": 0.89,
@@ -8746,7 +8831,7 @@
       8.6
      ]
     ],
-    "dist_sigma": 494.955,
+    "dist_sigma": 494.936,
     "err_parts": {
      "formal": [
       0.114,
@@ -8764,7 +8849,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.719505525719345,
     "rms_mag": 0.3,
@@ -8781,10 +8866,10 @@
    {
     "x": 270.86,
     "y": 419.7,
-    "ra": 190.36248603024526,
-    "dec": -3.9278298892168944,
-    "dra_arcsec": 26.0,
-    "ddec_arcsec": 123.06,
+    "ra": 190.36248603024333,
+    "dec": -3.9278298892184043,
+    "dra_arcsec": 26.01,
+    "ddec_arcsec": 123.05,
     "snr": 4.1,
     "mag_g_scale": 20.55,
     "conc_rel": 0.92,
@@ -8821,7 +8906,7 @@
       3.9
      ]
     ],
-    "dist_sigma": 198.304,
+    "dist_sigma": 198.292,
     "err_parts": {
      "formal": [
       0.148,
@@ -8839,7 +8924,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -8848,9 +8933,9 @@
    {
     "x": 293.52,
     "y": 421.59,
-    "ra": 190.35611551828526,
-    "dec": -3.927359811257034,
-    "dra_arcsec": 3.12,
+    "ra": 190.3561155182833,
+    "dec": -3.9273598112584995,
+    "dra_arcsec": 3.14,
     "ddec_arcsec": 124.75,
     "snr": 10.7,
     "mag_g_scale": 19.33,
@@ -8888,9 +8973,9 @@
       8.4
      ]
     ],
-    "dist_sigma": 1442.304,
+    "dist_sigma": 1442.363,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.49872721087568,
     "rms_mag": 0.2,
@@ -8907,10 +8992,10 @@
    {
     "x": 388.47,
     "y": 428.61,
-    "ra": 190.3294231270791,
-    "dec": -3.925644789470937,
-    "dra_arcsec": -92.75,
-    "ddec_arcsec": 130.93,
+    "ra": 190.32942312707706,
+    "dec": -3.925644789472151,
+    "dra_arcsec": -92.73,
+    "ddec_arcsec": 130.92,
     "snr": 4.1,
     "mag_g_scale": 20.49,
     "conc_rel": 1.08,
@@ -8947,7 +9032,7 @@
       4.0
      ]
     ],
-    "dist_sigma": 197.139,
+    "dist_sigma": 197.117,
     "err_parts": {
      "formal": [
       0.176,
@@ -8965,7 +9050,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -8976,10 +9061,10 @@
    {
     "x": 276.27,
     "y": 173.92,
-    "ra": 192.8877321299071,
-    "dec": -4.7054852544133965,
-    "dra_arcsec": 21.35,
-    "ddec_arcsec": -125.69,
+    "ra": 192.88773212990057,
+    "dec": -4.705485254416921,
+    "dra_arcsec": 21.39,
+    "ddec_arcsec": -125.7,
     "snr": 86.3,
     "mag_g_scale": 15.21,
     "conc_rel": 0.75,
@@ -9016,9 +9101,9 @@
       118.9
      ]
     ],
-    "dist_sigma": 1249.689,
+    "dist_sigma": 1249.691,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 15.863454638063743,
     "rms_mag": 0.3,
@@ -9035,10 +9120,10 @@
    {
     "x": 203.78,
     "y": 190.86,
-    "ra": 192.90812308146965,
-    "dec": -4.700763825335061,
-    "dra_arcsec": 94.51,
-    "ddec_arcsec": -108.69,
+    "ra": 192.90812308146292,
+    "dec": -4.700763825338342,
+    "dra_arcsec": 94.55,
+    "ddec_arcsec": -108.71,
     "snr": 5.1,
     "mag_g_scale": 19.87,
     "conc_rel": 0.65,
@@ -9075,7 +9160,7 @@
       6.2
      ]
     ],
-    "dist_sigma": 216.054,
+    "dist_sigma": 216.112,
     "err_parts": {
      "formal": [
       0.173,
@@ -9093,7 +9178,7 @@
      ]
     },
     "rejected": "",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.82461925327132,
     "rms_mag": 0.4,
@@ -9110,10 +9195,10 @@
    {
     "x": 299.21,
     "y": 193.95,
-    "ra": 192.88129110398935,
-    "dec": -4.699876065589503,
-    "dra_arcsec": -1.76,
-    "ddec_arcsec": -105.49,
+    "ra": 192.88129110398302,
+    "dec": -4.699876065593174,
+    "dra_arcsec": -1.72,
+    "ddec_arcsec": -105.51,
     "snr": 10.1,
     "mag_g_scale": 18.9,
     "conc_rel": 0.82,
@@ -9150,7 +9235,7 @@
       11.5
      ]
     ],
-    "dist_sigma": 334.46,
+    "dist_sigma": 334.5,
     "err_parts": {
      "formal": [
       0.11,
@@ -9168,7 +9253,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.296146175592256,
     "rms_mag": 0.4,
@@ -9185,10 +9270,10 @@
    {
     "x": 219.4,
     "y": 217.56,
-    "ra": 192.9037410944019,
-    "dec": -4.693290869942087,
-    "dra_arcsec": 78.79,
-    "ddec_arcsec": -81.79,
+    "ra": 192.90374109439531,
+    "dec": -4.69329086994555,
+    "dra_arcsec": 78.83,
+    "ddec_arcsec": -81.8,
     "snr": 4.7,
     "mag_g_scale": 20.27,
     "conc_rel": 0.99,
@@ -9225,7 +9310,7 @@
       4.8
      ]
     ],
-    "dist_sigma": 197.449,
+    "dist_sigma": 197.492,
     "err_parts": {
      "formal": [
       0.102,
@@ -9243,7 +9328,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.637199945139898,
     "rms_mag": 0.4,
@@ -9260,10 +9345,10 @@
    {
     "x": 314.87,
     "y": 221.65,
-    "ra": 192.87689908079338,
-    "dec": -4.692121520812206,
-    "dra_arcsec": -17.52,
-    "ddec_arcsec": -77.58,
+    "ra": 192.8768990807872,
+    "dec": -4.692121520815976,
+    "dra_arcsec": -17.48,
+    "ddec_arcsec": -77.59,
     "snr": 11.1,
     "mag_g_scale": 18.78,
     "conc_rel": 0.99,
@@ -9300,7 +9385,7 @@
       12.4
      ]
     ],
-    "dist_sigma": 342.889,
+    "dist_sigma": 342.89,
     "err_parts": {
      "formal": [
       0.088,
@@ -9318,7 +9403,7 @@
      ]
     },
     "rejected": "static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 19.88727442666221,
     "rms_mag": 0.3,
@@ -9335,10 +9420,10 @@
    {
     "x": 227.06,
     "y": 227.59,
-    "ra": 192.90159222614935,
-    "dec": -4.690482393351167,
-    "dra_arcsec": 71.08,
-    "ddec_arcsec": -71.68,
+    "ra": 192.9015922261428,
+    "dec": -4.69048239335469,
+    "dra_arcsec": 71.12,
+    "ddec_arcsec": -71.69,
     "snr": 33.8,
     "mag_g_scale": 17.02,
     "conc_rel": 1.03,
@@ -9375,9 +9460,9 @@
       37.7
      ]
     ],
-    "dist_sigma": 871.125,
+    "dist_sigma": 871.134,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 18.32904928091891,
     "rms_mag": 0.2,
@@ -9394,10 +9479,10 @@
    {
     "x": 380.73,
     "y": 234.26,
-    "ra": 192.8583824302058,
-    "dec": -4.688571579420619,
-    "dra_arcsec": -83.95,
-    "ddec_arcsec": -64.8,
+    "ra": 192.85838243020038,
+    "dec": -4.688571579424447,
+    "dra_arcsec": -83.92,
+    "ddec_arcsec": -64.82,
     "snr": 4.0,
     "mag_g_scale": 20.26,
     "conc_rel": 0.83,
@@ -9434,7 +9519,7 @@
       4.8
      ]
     ],
-    "dist_sigma": 135.302,
+    "dist_sigma": 135.297,
     "err_parts": {
      "formal": [
       0.207,
@@ -9452,7 +9537,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -9461,10 +9546,10 @@
    {
     "x": 327.13,
     "y": 243.4,
-    "ra": 192.87346075423685,
-    "dec": -4.686030047176158,
-    "dra_arcsec": -29.85,
-    "ddec_arcsec": -55.65,
+    "ra": 192.8734607542308,
+    "dec": -4.686030047179967,
+    "dra_arcsec": -29.82,
+    "ddec_arcsec": -55.66,
     "snr": 4.2,
     "mag_g_scale": 20.36,
     "conc_rel": 0.77,
@@ -9501,7 +9586,7 @@
       4.5
      ]
     ],
-    "dist_sigma": 112.546,
+    "dist_sigma": 112.538,
     "err_parts": {
      "formal": [
       0.175,
@@ -9519,7 +9604,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.830130506593527,
     "rms_mag": 0.4,
@@ -9536,10 +9621,10 @@
    {
     "x": 292.24,
     "y": 262.61,
-    "ra": 192.88328017755168,
-    "dec": -4.6806654637543,
-    "dra_arcsec": 5.38,
-    "ddec_arcsec": -36.34,
+    "ra": 192.8832801775455,
+    "dec": -4.680665463758057,
+    "dra_arcsec": 5.42,
+    "ddec_arcsec": -36.35,
     "snr": 7.3,
     "mag_g_scale": 19.58,
     "conc_rel": 0.95,
@@ -9576,9 +9661,9 @@
       7.4
      ]
     ],
-    "dist_sigma": 302.175,
+    "dist_sigma": 302.178,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.34578391628522,
     "rms_mag": 0.4,
@@ -9595,10 +9680,10 @@
    {
     "x": 278.46,
     "y": 272.06,
-    "ra": 192.88715937534198,
-    "dec": -4.678026617749803,
-    "dra_arcsec": 19.3,
-    "ddec_arcsec": -26.84,
+    "ra": 192.88715937533576,
+    "dec": -4.678026617753531,
+    "dra_arcsec": 19.33,
+    "ddec_arcsec": -26.85,
     "snr": 18.0,
     "mag_g_scale": 18.13,
     "conc_rel": 1.06,
@@ -9635,9 +9720,9 @@
       18.7
      ]
     ],
-    "dist_sigma": 302.118,
+    "dist_sigma": 302.157,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate",
+    "note": "brighter star within 12\" (centroid may be pulled); not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 19.107975732273466,
     "rms_mag": 0.2,
@@ -9654,10 +9739,10 @@
    {
     "x": 269.31,
     "y": 275.55,
-    "ra": 192.88973203370966,
-    "dec": -4.677050487126249,
-    "dra_arcsec": 28.53,
-    "ddec_arcsec": -23.32,
+    "ra": 192.8897320337034,
+    "dec": -4.677050487129957,
+    "dra_arcsec": 28.56,
+    "ddec_arcsec": -23.34,
     "snr": 41.3,
     "mag_g_scale": 16.55,
     "conc_rel": 0.97,
@@ -9694,9 +9779,9 @@
       50.8
      ]
     ],
-    "dist_sigma": 246.678,
+    "dist_sigma": 246.872,
     "rejected": "Gaia star",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -9705,10 +9790,10 @@
    {
     "x": 209.46,
     "y": 281.93,
-    "ra": 192.90656488488005,
-    "dec": -4.675282911313477,
-    "dra_arcsec": 88.93,
-    "ddec_arcsec": -16.96,
+    "ra": 192.90656488487394,
+    "dec": -4.675282911317,
+    "dra_arcsec": 88.96,
+    "ddec_arcsec": -16.98,
     "snr": 9.7,
     "mag_g_scale": 19.55,
     "conc_rel": 1.62,
@@ -9745,7 +9830,7 @@
       7.6
      ]
     ],
-    "dist_sigma": 161.609,
+    "dist_sigma": 161.66,
     "err_parts": {
      "formal": [
       0.091,
@@ -9780,10 +9865,10 @@
    {
     "x": 167.6,
     "y": 285.23,
-    "ra": 192.91833837436076,
-    "dec": -4.6743696482537045,
-    "dra_arcsec": 131.17,
-    "ddec_arcsec": -13.68,
+    "ra": 192.91833837435496,
+    "dec": -4.674369648257041,
+    "dra_arcsec": 131.21,
+    "ddec_arcsec": -13.69,
     "snr": 85.0,
     "mag_g_scale": 15.2,
     "conc_rel": 0.79,
@@ -9820,9 +9905,9 @@
       119.6
      ]
     ],
-    "dist_sigma": 332.957,
+    "dist_sigma": 333.019,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 15.620784129049028,
     "rms_mag": 0.3,
@@ -9839,10 +9924,10 @@
    {
     "x": 298.32,
     "y": 299.18,
-    "ra": 192.88158648893187,
-    "dec": -4.670431453585858,
-    "dra_arcsec": -0.7,
-    "ddec_arcsec": 0.51,
+    "ra": 192.88158648892582,
+    "dec": -4.670431453589585,
+    "dra_arcsec": -0.66,
+    "ddec_arcsec": 0.49,
     "snr": 7.9,
     "mag_g_scale": 19.38,
     "conc_rel": 1.04,
@@ -9879,7 +9964,7 @@
       8.5
      ]
     ],
-    "dist_sigma": 1.659,
+    "dist_sigma": 1.583,
     "err_parts": {
      "formal": [
       0.107,
@@ -9914,10 +9999,10 @@
    {
     "x": 171.53,
     "y": 307.65,
-    "ra": 192.91724393679962,
-    "dec": -4.668092803154792,
-    "dra_arcsec": 127.24,
-    "ddec_arcsec": 8.92,
+    "ra": 192.91724393679402,
+    "dec": -4.668092803158146,
+    "dra_arcsec": 127.28,
+    "ddec_arcsec": 8.91,
     "snr": 19.9,
     "mag_g_scale": 17.84,
     "conc_rel": 1.0,
@@ -9954,9 +10039,9 @@
       22.4
      ]
     ],
-    "dist_sigma": 693.536,
+    "dist_sigma": 693.568,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 18.96919782861007,
     "rms_mag": 0.2,
@@ -9973,10 +10058,10 @@
    {
     "x": 237.44,
     "y": 321.14,
-    "ra": 192.8987165543997,
-    "dec": -4.664300999817179,
-    "dra_arcsec": 60.77,
-    "ddec_arcsec": 22.57,
+    "ra": 192.89871655439381,
+    "dec": -4.664300999820748,
+    "dra_arcsec": 60.8,
+    "ddec_arcsec": 22.56,
     "snr": 4.1,
     "mag_g_scale": 20.34,
     "conc_rel": 0.78,
@@ -10013,7 +10098,7 @@
       4.6
      ]
     ],
-    "dist_sigma": 71.066,
+    "dist_sigma": 71.089,
     "err_parts": {
      "formal": [
       0.313,
@@ -10031,7 +10116,7 @@
      ]
     },
     "rejected": "",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": null,
     "rms_mag": null,
@@ -10040,10 +10125,10 @@
    {
     "x": 180.67,
     "y": 326.3,
-    "ra": 192.91468235510675,
-    "dec": -4.662873604429306,
-    "dra_arcsec": 118.05,
-    "ddec_arcsec": 27.71,
+    "ra": 192.91468235510123,
+    "dec": -4.662873604432676,
+    "dra_arcsec": 118.09,
+    "ddec_arcsec": 27.7,
     "snr": 8.0,
     "mag_g_scale": 19.35,
     "conc_rel": 0.99,
@@ -10080,9 +10165,9 @@
       8.6
      ]
     ],
-    "dist_sigma": 443.914,
+    "dist_sigma": 443.951,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.218185319935326,
     "rms_mag": 0.3,
@@ -10099,10 +10184,10 @@
    {
     "x": 306.3,
     "y": 341.43,
-    "ra": 192.87935945432275,
-    "dec": -4.658604983855783,
-    "dra_arcsec": -8.69,
-    "ddec_arcsec": 43.08,
+    "ra": 192.87935945431695,
+    "dec": -4.65860498385938,
+    "dra_arcsec": -8.65,
+    "ddec_arcsec": 43.07,
     "snr": 7.5,
     "mag_g_scale": 19.46,
     "conc_rel": 1.03,
@@ -10139,9 +10224,9 @@
       8.0
      ]
     ],
-    "dist_sigma": 286.809,
+    "dist_sigma": 286.803,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.168704213493463,
     "rms_mag": 0.3,
@@ -10158,10 +10243,10 @@
    {
     "x": 432.25,
     "y": 353.74,
-    "ra": 192.84394590457606,
-    "dec": -4.655119631724124,
-    "dra_arcsec": -135.76,
-    "ddec_arcsec": 55.62,
+    "ra": 192.84394590457126,
+    "dec": -4.655119631727454,
+    "dra_arcsec": -135.72,
+    "ddec_arcsec": 55.61,
     "snr": 4.3,
     "mag_g_scale": 20.11,
     "conc_rel": 0.92,
@@ -10198,9 +10283,9 @@
       5.3
      ]
     ],
-    "dist_sigma": 293.842,
+    "dist_sigma": 293.774,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.86430796622065,
     "rms_mag": 0.4,
@@ -10217,10 +10302,10 @@
    {
     "x": 192.45,
     "y": 369.54,
-    "ra": 192.91139095194495,
-    "dec": -4.650770391390862,
-    "dra_arcsec": 106.25,
-    "ddec_arcsec": 71.28,
+    "ra": 192.91139095193986,
+    "dec": -4.65077039139415,
+    "dra_arcsec": 106.28,
+    "ddec_arcsec": 71.27,
     "snr": 7.5,
     "mag_g_scale": 19.37,
     "conc_rel": 0.98,
@@ -10257,9 +10342,9 @@
       8.5
      ]
     ],
-    "dist_sigma": 1028.687,
+    "dist_sigma": 1028.674,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_red 1992-05-30)",
-    "note": "",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 20.37877901817742,
     "rms_mag": 0.4,
@@ -10276,10 +10361,10 @@
    {
     "x": 362.52,
     "y": 382.98,
-    "ra": 192.8635688335943,
-    "dec": -4.646956925456053,
-    "dra_arcsec": -65.35,
-    "ddec_arcsec": 85.01,
+    "ra": 192.86356883358894,
+    "dec": -4.646956925459366,
+    "dra_arcsec": -65.31,
+    "ddec_arcsec": 85.0,
     "snr": 66.0,
     "mag_g_scale": 15.74,
     "conc_rel": 0.89,
@@ -10316,9 +10401,9 @@
       84.9
      ]
     ],
-    "dist_sigma": 951.706,
+    "dist_sigma": 951.698,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 16.897014715104035,
     "rms_mag": 0.2,
@@ -10335,10 +10420,10 @@
    {
     "x": 256.1,
     "y": 389.43,
-    "ra": 192.89350089789292,
-    "dec": -4.645184273326817,
-    "dra_arcsec": 42.05,
-    "ddec_arcsec": 91.4,
+    "ra": 192.89350089788758,
+    "dec": -4.645184273330135,
+    "dra_arcsec": 42.09,
+    "ddec_arcsec": 91.38,
     "snr": 15.3,
     "mag_g_scale": 18.39,
     "conc_rel": 1.15,
@@ -10375,9 +10460,9 @@
       15.8
      ]
     ],
-    "dist_sigma": 1423.087,
+    "dist_sigma": 1422.956,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 19.31269772369474,
     "rms_mag": 0.2,
@@ -10394,10 +10479,10 @@
    {
     "x": 345.88,
     "y": 405.48,
-    "ra": 192.8682565985473,
-    "dec": -4.640665130838257,
-    "dra_arcsec": -48.53,
-    "ddec_arcsec": 107.66,
+    "ra": 192.868256598542,
+    "dec": -4.640665130841429,
+    "dra_arcsec": -48.49,
+    "ddec_arcsec": 107.65,
     "snr": 82.5,
     "mag_g_scale": 15.26,
     "conc_rel": 0.8,
@@ -10434,9 +10519,9 @@
       115.2
      ]
     ],
-    "dist_sigma": 1064.322,
+    "dist_sigma": 1064.316,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 15.688322493854812,
     "rms_mag": 0.3,
@@ -10453,10 +10538,10 @@
    {
     "x": 324.52,
     "y": 417.66,
-    "ra": 192.8742698370077,
-    "dec": -4.637263263394076,
-    "dra_arcsec": -26.95,
-    "ddec_arcsec": 119.91,
+    "ra": 192.87426983700243,
+    "dec": -4.637263263397181,
+    "dra_arcsec": -26.92,
+    "ddec_arcsec": 119.9,
     "snr": 68.0,
     "mag_g_scale": 15.6,
     "conc_rel": 0.86,
@@ -10493,9 +10578,9 @@
       92.8
      ]
     ],
-    "dist_sigma": 1467.779,
+    "dist_sigma": 1467.746,
     "rejected": "Gaia star; static (present on phase2_gsc1 1983-04-17, poss2ukstu_ir 1997-03-31, poss2ukstu_red 1992-05-30)",
-    "note": "not shown absent on any other-date plate",
+    "note": "not shown absent on any other-date plate in this plate's band",
     "band": "Bj",
     "band_mag": 16.663384704675913,
     "rms_mag": 0.2,
@@ -10510,5 +10595,8 @@
     }
    }
   ]
+ },
+ "gaia_answers": {
+  "ARI": 8
  }
 }

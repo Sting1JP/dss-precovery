@@ -4,7 +4,7 @@ usage: python3 tools/eval_known.py output/precovery/<subject> [--ukst]   (--ukst
 Reads plan.json and results.json, and prints one block per plate and the verdict."""
 import json, math, sys, os
 
-d = sys.argv[1] if len(sys.argv) > 1 else "output/precovery/quaoar_1954"
+d = ([a for a in sys.argv[1:] if not a.startswith("--")] or ["output/precovery/quaoar_1954"])[0]   # flags in any place
 UKST = "--ukst" in sys.argv
 conclusive = []; mid_better = []; pulls7 = []
 

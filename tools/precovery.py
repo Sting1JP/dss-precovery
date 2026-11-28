@@ -17,9 +17,10 @@ Steps (each can be run alone; results go to output/precovery/<subject>/):
 A subject is a file in targets/precovery/, or an object given with --object NAME --years FIRST LAST.
 
 Python 3.9+, numpy, scipy, astropy, Pillow. Network: archive.stsci.edu (DSS), ssd.jpl.nasa.gov (Horizons),
-gea.esac.esa.int (Gaia archive), ssp.imcce.fr (SkyBoT, for the known asteroids and comets on each plate).
+gea.esac.esa.int (Gaia archive; when it cannot answer, the copy of Gaia DR3 at gaia.ari.uni-heidelberg.de),
+ssp.imcce.fr (SkyBoT, for the known asteroids and comets on each plate).
 """
-import argparse, csv, datetime as dt, io, json, math, os, re, shutil, ssl, sys, time, urllib.parse, urllib.request
+import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, shutil, ssl, sys, time, urllib.parse, urllib.request
 
 import numpy as np
 from scipy import ndimage
@@ -34,8 +35,8 @@ try:  # no downloads by astropy itself; only astropy.io.fits is used
 except Exception:  # noqa
     pass
 
-VERSION = "1.2.0"
-HOSTS = {"archive.stsci.edu", "ssd.jpl.nasa.gov", "gea.esac.esa.int", "ssp.imcce.fr"}
+VERSION = "1.3.0"
+HOSTS = {"archive.stsci.edu", "ssd.jpl.nasa.gov", "gea.esac.esa.int", "gaia.ari.uni-heidelberg.de", "ssp.imcce.fr"}
 SAFE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,80}$")
 UA = "dss-precovery/%s (+https://github.com/Sting1JP/dss-precovery)" % VERSION
 SURVEYS = ["poss1_red", "poss1_blue", "phase2_gsc1", "poss2ukstu_red", "poss2ukstu_blue", "poss2ukstu_ir", "quickv"]
@@ -69,6 +70,10 @@ def http_get(url, tries=3, timeout=120, max_bytes=64 * 1024 * 1024):
     last = None
     for k in range(tries):
         try:
+            wait = MIN_REQUEST_INTERVAL - (time.time() - _LAST_REQUEST[0])
+            if wait > 0:
+                time.sleep(wait)
+            _LAST_REQUEST[0] = time.time()
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with _OPENER.open(req, timeout=timeout) as r:
                 data = r.read(max_bytes + 1)
@@ -211,11 +216,58 @@ POSS1_CLOCK_MIN = 0.8
 _POSS1_DATES = None
 _POSS1_CLOCK = None
 HILL_TABLES = ("poss1_red_dates_hill2026.csv", "poss1_red_times_hill2026.csv")
+PALOMAR_LON = -116.8597        # degrees east, the 48-inch Schmidt (MPC code 675)
+HA_ZERO_MIN = 0.3              # the check's own offset: OBSHA plus hour angle is +0.3 min in the median of 420 plates
+HA_LIMIT_MIN = 1.97            # half the shift of a one-day date error (3.94 min): beyond it another date fits better
+MIN_REQUEST_INTERVAL = 1.0     # seconds between archive requests
+_LAST_REQUEST = [0.0]
+BLUE_CLOCK_SIGMA_MIN = 0.4     # blue plates: written start as it stands; its uncertainty (header step 0.6 min, trails of 17 Nov 2026)
+SOUTH_ROWS_TESTED = True       # southern-row plates are dated from the Palomar log; the Aten case passed (run 1, 17 Nov 2026)
 
 
 def table_path(name):
     """a data table shipped with the tool, in targets/precovery/ next to tools/"""
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "targets", "precovery", name)
+
+
+# The rules for what may be reported, by the date they last changed. Results and prechecks carry it, and the trail
+# mode's report is written only from files made under these rules: a version label alone does not tell them apart.
+RULES = "2026-11-28c"
+PALOMAR_LOG_TABLE = "palomar_log_vi25_hill2026.csv"
+# SHA-256 of the tables this version ships (line ends read as LF). Plate dates and clocks come from them, and a table cut
+# short or missing would give plausible wrong times, so a table that differs is refused (from 1.3.0).
+TABLE_SHA256 = {
+    "poss1_red_dates_hill2026.csv": "4e276fd22cedaa3fcf693887f63868347d78a3282981e05009d90e02e6a1613e",
+    "poss1_red_times_hill2026.csv": "d1cb0b615492f4a519028b64187feb96c502b8d8718100e7841d9ad8c9a70bf8",
+    PALOMAR_LOG_TABLE: "a4832d6286efede337c0b63f73250f9d5514a08ef79437d77e82299cdb106374",
+}
+_TABLES_OK = set()
+
+
+class TableError(RuntimeError):
+    pass
+
+
+def checked_table(name, path=None):
+    """the path of a shipped table, after checking that it is there and is the table this version ships"""
+    p = path or table_path(name)
+    if (name, p) in _TABLES_OK:
+        return p
+    if not os.path.exists(p):
+        raise TableError("the table %s is missing (it ships with this tool in targets/precovery/)" % os.path.normpath(p))
+    with open(p, "rb") as f:
+        got = hashlib.sha256(f.read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")).hexdigest()   # any line ends
+    if got != TABLE_SHA256[name]:
+        raise TableError("the table %s is not the one this version ships (cut short or changed); install the package again"
+                         % os.path.normpath(p))
+    _TABLES_OK.add((name, p))
+    return p
+
+
+def check_tables():
+    """all three shipped tables are present and unchanged, or TableError"""
+    for n in TABLE_SHA256:
+        checked_table(n)
 
 
 def poss1_block_offset(label):
@@ -231,7 +283,7 @@ def load_poss1_dates(path=None):
     global _POSS1_DATES
     if _POSS1_DATES is not None and path is None:
         return _POSS1_DATES
-    p = path or table_path(HILL_TABLES[0])
+    p = path or checked_table(HILL_TABLES[0])
     tab = {}
     if os.path.exists(p):
         with open(p, newline="") as f:
@@ -250,14 +302,145 @@ def load_poss1_dates(path=None):
     return tab
 
 
+_POSS1_LOG_ROWS = None
+LOG_MATCH_DEG = 1.0            # a log row's field center within this of the header's plate center
+LOG_BLUE_WINDOW_MIN = 180.0    # a blue plate's written start within this of its field's red start in the log
+
+
+def load_poss1_log_rows(path=None):
+    """the Palomar observing log (VizieR VI/25, Hill's copy) as rows: record number, plate number as written (spaces
+    taken out, 'S30'), evening date, red start (local, PST, minutes after midnight), red exposure, field center (J2000)"""
+    global _POSS1_LOG_ROWS
+    if _POSS1_LOG_ROWS is not None and path is None:
+        return _POSS1_LOG_ROWS
+    p = path or checked_table(PALOMAR_LOG_TABLE)
+    rows = []
+    if os.path.exists(p):
+        with open(p, newline="") as f:
+            for r in csv.DictReader(f):
+                try:
+                    st = r.get("red_start_local", "").strip()
+                    hh, mm = (int(v) for v in st.split(":")) if st else (None, None)
+                    ex = r.get("red_exposure_min", "").strip()
+                    rows.append(dict(rec=int(r["recno"]), plate=re.sub(r"\s+", "", r.get("plate_number", "")), evening=r.get("evening_date", "").strip(),
+                                     start_min=(hh * 60 + mm) if st else None, exp=float(ex) if ex else None,
+                                     ra=_parse_sexa(r.get("ra_j2000", ""), True), dec=_parse_sexa(r.get("dec_j2000", ""), False)))
+                except (KeyError, ValueError):
+                    continue
+    _POSS1_LOG_ROWS = rows
+    return rows
+
+
+def plate_center(h):
+    """the plate's center from the DSS header (degrees), or None"""
+    try:
+        ra = (float(h["PLTRAH"]) + float(h["PLTRAM"]) / 60.0 + float(h["PLTRAS"]) / 3600.0) * 15.0
+        dec = float(h["PLTDECD"]) + float(h["PLTDECM"]) / 60.0 + float(h["PLTDECS"]) / 3600.0
+        return ra, (-dec if str(h.get("PLTDECSN", "+")).strip() == "-" else dec)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def match_log(h, written, label, region, blue):
+    """the Palomar log row of this plate (the log lists red plates only). A red plate is tied by its field (the log
+    row's center within LOG_MATCH_DEG of the header's plate center), its written start (the log's local start plus
+    8 h, to the minute) and its exposure. A blue plate is tied by its field and the plate number its label implies,
+    with its written start within LOG_BLUE_WINDOW_MIN of the red start. The log's plate number is the label's, except
+    on the block of fields whose log record number equals the DSS region number, where it is one less (header E175 is
+    the log's 174 in record 866); southern 'S' rows keep the label's number (ES30 is 'S 30'). Checked on 204 served
+    red plates: 164 equal, 30 one less, 10 'S' rows equal. Returns (row, None) or (None, why)."""
+    c = plate_center(h)
+    if c is None:
+        return None, "no plate center in the header"
+    tod = written.hour * 60 + written.minute
+    near = [r for r in load_poss1_log_rows() if np.isfinite(r["ra"]) and np.isfinite(r["dec"]) and
+            math.hypot(((r["ra"] - c[0] + 180.0) % 360.0 - 180.0) * math.cos(math.radians(c[1])), r["dec"] - c[1]) <= LOG_MATCH_DEG]
+    if not near:
+        return None, "no log row for this field"
+    ms = re.match(r"^[EO]([SQ]?)0*(\d+)$", label)
+
+    def number_fits(r):
+        if not ms:
+            return False
+        if ms.group(1):
+            return r["plate"] == "S" + ms.group(2)
+        n = int(ms.group(2))
+        return r["plate"] == str(n) or (r["rec"] == int(region[2:]) and r["plate"] == str(n - 1))
+
+    def dmin(a, b):
+        d = abs(a - b) % 1440
+        return min(d, 1440 - d)
+    if blue:
+        hit = [r for r in near if number_fits(r) and r["start_min"] is not None and dmin((r["start_min"] + 480) % 1440, tod) <= LOG_BLUE_WINDOW_MIN]
+    else:
+        hit = [r for r in near if r["start_min"] is not None and dmin((r["start_min"] + 480) % 1440, tod) <= 1 and
+               (r["exp"] is None or abs(r["exp"] - float(h.get("EXPOSURE", 0) or 0)) < 0.6)]
+    if len(hit) != 1:
+        return None, ("%d log rows of this field fit its %s" % (len(hit), "plate number and time" if blue else "start and exposure"))
+    if not blue and not number_fits(hit[0]):
+        return None, "the log row's plate number %s does not fit the label %s (record %d)" % (hit[0]["plate"], label, hit[0]["rec"])
+    return hit[0], None
+
+
+def log_row_by_plate(h, label, region):
+    """the one log row of the plate's field with the plate number its label implies and the header's exposure, whatever
+    its start, or None. For a red plate timed by Hill from asteroid trails, whose written start may differ from the
+    log's: then only the start may differ (audit 4, follow-up check, finding 3)"""
+    c = plate_center(h)
+    ms = re.match(r"^[EO]([SQ]?)0*(\d+)$", label)
+    if c is None or not ms:
+        return None
+    try:
+        exp = float(h.get("EXPOSURE"))
+    except (TypeError, ValueError):
+        return None
+
+    def number_fits(r):
+        if ms.group(1):
+            return r["plate"] == "S" + ms.group(2)
+        n = int(ms.group(2))
+        return r["plate"] == str(n) or (r["rec"] == int(region[2:]) and r["plate"] == str(n - 1))
+    hit = [r for r in load_poss1_log_rows() if np.isfinite(r["ra"]) and np.isfinite(r["dec"]) and
+           math.hypot(((r["ra"] - c[0] + 180.0) % 360.0 - 180.0) * math.cos(math.radians(c[1])), r["dec"] - c[1]) <= LOG_MATCH_DEG
+           and number_fits(r) and r["exp"] is not None and abs(r["exp"] - exp) < 0.6]
+    return hit[0] if len(hit) == 1 else None
+
+
+def hour_angle_diff(h, written):
+    """header OBSHA (hours, sign opposite to the hour angle, whole minutes) plus the hour angle of the plate center at
+    the written start, in minutes: near 0 when the header's date, time and hour angle agree; about 3.9 for a date one
+    day off (the check's own median offset, HA_ZERO_MIN, is taken out). None when the header lacks what is needed."""
+    try:
+        obsha = float(h["OBSHA"]) * 60.0
+        if not math.isfinite(obsha):        # a header 'nan' is no hour angle (follow-up check, finding 6)
+            return None
+        ra0 = math.radians((h["PLTRAH"] + h["PLTRAM"] / 60.0 + h["PLTRAS"] / 3600.0) * 15.0)
+        de0 = math.radians((-1.0 if str(h.get("PLTDECSN", "+")).strip() == "-" else 1.0) * (h["PLTDECD"] + h["PLTDECM"] / 60.0 + h["PLTDECS"] / 3600.0))
+    except (KeyError, TypeError, ValueError):
+        return None
+    jd = jd_from_datetime(written)
+    T = (jd - 2451545.0) / 36525.0
+    asec = math.radians(1.0 / 3600.0)   # precession from J2000 to the date (IAU 1976)
+    zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * asec
+    z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ** 3) * asec
+    th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ** 3) * asec
+    A = math.cos(de0) * math.sin(ra0 + zeta)
+    B = math.cos(th) * math.cos(de0) * math.cos(ra0 + zeta) - math.sin(th) * math.sin(de0)
+    ra = math.degrees(math.atan2(A, B) + z)
+    gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T ** 3 / 38710000.0) % 360.0
+    ha = ((gmst + PALOMAR_LON - ra + 540.0) % 360.0 - 180.0) * 4.0
+    return obsha + ha - HA_ZERO_MIN
+
+
 def load_poss1_clock(path=None):
     """Hill's per-plate times (targets/precovery/poss1_red_times_hill2026.csv): plate -> clock offset tau in minutes
     (true start = written start + tau), half its 16-84% range, on_line, and Hill's mid-exposure UT.
-    No file: an empty table."""
+    The shipped table is checked first (checked_table); a path given by hand is read as it is, and no file there is an
+    empty table."""
     global _POSS1_CLOCK
     if _POSS1_CLOCK is not None and path is None:
         return _POSS1_CLOCK
-    p = path or table_path(HILL_TABLES[1])
+    p = path or checked_table(HILL_TABLES[1])
     tab = {}
     if os.path.exists(p):
         with open(p, newline="") as f:
@@ -340,10 +523,16 @@ def plate_info(h):
     if poss1:
         if ss != 0.0:
             flags.append("POSS-I time has seconds %r (unexpected)" % ss)
-        clk = load_poss1_clock().get("XE" + region[2:])  # a blue (XO) plate takes its red partner's clock
-        tau = clk["tau"] if clk else -POSS1_CLOCK_MIN
-        clock_sig = clk["sig"] if clk else 0.6
-        start = dt.datetime(day.year, day.month, day.day) + dt.timedelta(hours=hh + mm / 100.0) + dt.timedelta(minutes=tau)
+        blue = region.startswith("XO")
+        # the clock correction is the red plate's own (Hill 2026); a blue plate's written start is used as it stands
+        clk = None if blue else load_poss1_clock().get(region)
+        tau = 0.0 if blue else (clk["tau"] if clk else -POSS1_CLOCK_MIN)
+        clock_sig = BLUE_CLOCK_SIGMA_MIN if blue else (clk["sig"] if clk else 0.6)
+        # the header's hundredths of an hour are the log's whole minute, rounded: the written start is that minute.
+        # Hill's per-plate offsets were measured from the header's decimal time, so they are added to it as it stands.
+        decimal = dt.datetime(day.year, day.month, day.day) + dt.timedelta(hours=hh + mm / 100.0)
+        written = dt.datetime(day.year, day.month, day.day) + dt.timedelta(minutes=round((hh + mm / 100.0) * 60.0))
+        start = (decimal if clk else written) + dt.timedelta(minutes=tau)
         tab = load_poss1_dates()
         num = re.match(r"^[EO](\d+)", label)
         lab = int(num.group(1)) if num else None
@@ -357,16 +546,65 @@ def plate_info(h):
                 flags.append("header date %s differs from the date table's %s" % (day.isoformat(), ent["header_date"]))
                 reportable = False
             off, src = ent["offset"], "Hill 2026 (%s)" % ent["source"]
-        elif lab is not None:
+        # the Palomar log row of this exposure, tied by field and time (UT date = the log's evening date + 1 day)
+        lrow, lwhy = match_log(h, written, label, region, blue)
+        log_off = (dt.date.fromisoformat(lrow["evening"]) + dt.timedelta(days=1) - day).days if lrow is not None else None
+        if ent is not None and lrow is not None and ent["offset"] is not None and log_off != ent["offset"]:
+            flags.append("the date table's %+d d and the Palomar log's %+d d (record %d) differ" % (ent["offset"], log_off, lrow["rec"]))
+            reportable = False
+        if ent is not None and lrow is None and not (clk and clk["on_line"] >= 1 and clk["ut"] is not None
+                                                     and log_row_by_plate(h, label, region) is not None):
+            # Hill's table has the plate, but no log row of its field fits its start and exposure: the header's start or
+            # exposure, or the log, is in doubt (audit 4, M1). The one exception: a red plate timed by Hill from asteroid
+            # trails on it, whose mid-exposure is checked against his below, and which has a log row of its field with its
+            # plate number and its exposure: then only the start differs from the log's, and Hill's trails time the plate
+            # (his plate time comes from the header's exposure, so it cannot check that). The log's start is an hour or
+            # more off on some such plates (XE733, XE484)
+            flags.append("not tied to a Palomar log row (%s)" % lwhy)
+            reportable = False
+        if ent is None and lrow is not None:
+            off, src = log_off, "Palomar log record %d, plate %s, tied by field and time" % (lrow["rec"], lrow["plate"])
+            if log_off not in (0, 1):
+                flags.append("header date %s is %+d d from the Palomar log's" % (day.isoformat(), log_off))
+                reportable = False
+            if lrow["plate"].startswith("S") and not SOUTH_ROWS_TESTED:
+                flags.append("southern row: date from the Palomar log, not yet tested on a known answer")
+                reportable = False
+        elif ent is None and lab is not None:
             off, src = poss1_block_offset(lab), "Hill 2026 plate-number rule (field not in the table)"
+            flags.append("header date %s is not confirmed by the Palomar log (%s)" % (day.isoformat(), lwhy))
+            reportable = False
         if off is None:
             flags.append("POSS-I date not established (%s)" % (src or "no plate number"))
             reportable = False
             off = 1  # the usual case, so the plan can still look; never reported
         start = start + dt.timedelta(days=off)
-        if clk:
-            csrc = "Hill 2026 per-plate clock (%s, on_line %d)" % ("red partner" if region.startswith("XO") else "this plate",
-                                                                   clk["on_line"])
+        # the header's hour angle was written sometimes from the written start and sometimes from the true one (2001 EB's
+        # red plate XE587 follows Hill's -7.7 min, XE621 the written start). It confirms the date when it fits the
+        # adopted date under one of the two starts, and fits neither neighbouring date under either: a day moves it
+        # by 3.94 min, so a large clock offset can leave two dates fitting, and then it cannot tell
+        def ha_fit(dd):
+            w_ = hour_angle_diff(h, written + dt.timedelta(days=off + dd))
+            c_ = hour_angle_diff(h, start + dt.timedelta(days=dd))
+            return None if w_ is None else (w_ if abs(w_) <= abs(c_) else c_), w_, c_
+        had, had_w, had_c = ha_fit(0)
+        if had is not None:
+            nb = [dd for dd in (-1, 1) if abs(ha_fit(dd)[0]) < HA_LIMIT_MIN]
+            if abs(had) >= HA_LIMIT_MIN:
+                flags.append("header hour angle and written start differ by %+.1f min (%+.1f from the corrected start)" % (had_w, had_c))
+                reportable = False
+            elif nb and clk and clk["on_line"] >= 1:
+                pass    # Hill's clock comes from asteroid trails on this very plate, which a wrong day could not fit: the date stands
+            elif nb:
+                flags.append("header hour angle fits the date %+d d as well (written %+.1f, corrected %+.1f min): it cannot confirm the date" % (nb[0], had_w, had_c))
+                reportable = False
+        else:
+            flags.append("no header hour angle (OBSHA) to check the date and start against")   # audit 4, m1
+            reportable = False
+        if blue:
+            csrc = "written start, no correction"
+        elif clk:
+            csrc = "Hill 2026 per-plate clock (this plate, on_line %d)" % clk["on_line"]
             if region.startswith("XE") and clk["ut"] is not None:
                 dmid = (start + dt.timedelta(minutes=exp / 2.0) - clk["ut"]).total_seconds() / 60.0
                 if abs(dmid) > 1.0:
@@ -374,11 +612,13 @@ def plate_info(h):
                     reportable = False
         else:
             csrc = "survey median"
-        clock_min, clock_src = tau, ("Hill 2026 per-plate value" if clk else "survey median of Hill 2026")
-        clock_partner = region.startswith("XO")  # a blue plate takes its red partner's clock
+        clock_min, clock_src, clock_partner = tau, csrc, False   # each plate keeps its own clock: a blue plate its written start
         time_note = "POSS-I: hours+hundredths, start, clock %+.2f min (%s); date %+d d from %s" % (tau, csrc, off, src)
         if region.startswith("XE") and exp < 10:
             flags.append("red exposure %.1f min may be a slipped decimal (x10)" % exp)
+            reportable = False
+        if blue and exp < 5:
+            flags.append("blue exposure %.1f min may be a slipped decimal (x10)" % exp)
             reportable = False
     else:
         clock_min = clock_src = clock_partner = None
@@ -397,7 +637,9 @@ def plate_info(h):
                 mpc=mpc, plate=safe_name("%s_%s" % (region, str(h.get("PLATEID", "")).strip())),
                 label=label, flag="; ".join(flags), time_note=time_note, reportable=reportable,
                 header_dateobs=d, clock_sigma_min=(clock_sig if poss1 else None), clock_min=clock_min,
-                clock_source=clock_src, clock_from_partner=clock_partner)
+                clock_source=clock_src, clock_from_partner=clock_partner,
+                hour_angle_diff_min=(round(had, 2) if poss1 and had is not None else None),
+                log_record=(lrow["rec"] if poss1 and lrow is not None else None))
 
 def comparison_info(h):
     """plate_info() for an other-date (comparison) plate. A comparison only needs its date to within a day, so a
@@ -407,10 +649,12 @@ def comparison_info(h):
     info = _comparison_info(h)
     em = str(h.get("EMULSION", "")).strip().upper().replace(" ", "")
     tel = str(h.get("TELESCOP", "")).lower()
-    if (em in ("IIIAJ", "IIIAF", "IVN") or "oschin" in tel) and info["mid"].year < 1983:
+    first = 1983 if "oschin" in tel else 1973      # POSS-II from 1985; the UK Schmidt surveys from 1973-75
+    if (em in ("IIIAJ", "IIIAF", "IVN") or "oschin" in tel) and info["mid"].year < first:
         info["flag"] = ((info["flag"] + "; ") if info["flag"] else "") + \
-            "header date %s implausible for a %s plate (survey of 1985-2000); used only as a comparison" % (
-                info["mid"].isoformat()[:10], h.get("EMULSION", "POSS-II"))
+            "header date %s implausible for a %s plate (%s); used only as a comparison" % (
+                info["mid"].isoformat()[:10], h.get("EMULSION", "POSS-II"),
+                "survey of 1985-2000" if first == 1983 else "the UK Schmidt surveys began in 1973")
     return info
 
 
@@ -560,6 +804,91 @@ def horizons_track(command, start, stop, step="5 d"):
 
 
 GAIA_CAP = 300000
+# Gaia DR3 is asked of ESA's archive first, and when that fails or answers with something other than the table (as during
+# its maintenance), of the copy of Gaia DR3 at the Astronomisches Rechen-Institut, Heidelberg, with the same query
+# (from 1.3.0). A server that failed is asked last for the rest of the run. Each table is put in source_id order, so
+# both servers give the same array (they return the rows in different orders).
+GAIA_TAP = (("ESA", "https://gea.esac.esa.int/tap-server/tap/sync"),
+            ("ARI", "https://gaia.ari.uni-heidelberg.de/tap/sync"))
+GAIA_COLUMNS = ("source_id", "ra", "dec", "pmra", "pmdec", "phot_g_mean_mag", "bp_rp")
+GAIA_ANSWERS = {}       # server -> Gaia tables used from it in this process
+_GAIA_FAILED = set()    # servers that failed in this process and have not answered since
+
+
+def gaia_answers_since(before):
+    """the Gaia tables used from each server since the copy `before` of GAIA_ANSWERS was taken (for results.json)"""
+    return {k: v - before.get(k, 0) for k, v in GAIA_ANSWERS.items() if v - before.get(k, 0)}
+
+
+def gaia_table(ans):
+    """a server's CSV answer read as the Gaia table: (rows, None), the rows (ra, dec, pmra, pmdec, G, BP-RP; nan where
+    empty) in source_id order; or (None, the reason it is not the table). Not the table: an answer that does not start
+    with the header of GAIA_COLUMNS, that the CSV reader cannot read, or with a row that has another number of fields (cut
+    short, or an error line), a source_id that is not a number, or no position. (A CSV answer has no end mark: one cut
+    exactly at the end of a row, or inside its last field, cannot be told from a whole one.)"""
+    try:
+        return _gaia_table(ans)
+    except csv.Error as e:
+        return None, "not readable as CSV (%s)" % str(e)[:100]
+
+
+def _gaia_table(ans):
+    if not ans.startswith("source_id"):
+        return None, "unexpected answer %r" % ans[:200]
+    rd = csv.reader(io.StringIO(ans))
+    head = [c.strip() for c in next(rd)]
+    if not set(GAIA_COLUMNS) <= set(head):
+        return None, "unexpected answer %r" % ans[:200]
+    ix = [head.index(c) for c in GAIA_COLUMNS]
+    rows = []
+    for n, r in enumerate(rd, 2):
+        if not r:
+            continue
+        if len(r) != len(head):
+            return None, "line %d has %d fields, not %d (%r)" % (n, len(r), len(head), ",".join(r)[:100])
+        try:
+            sid = int(r[ix[0]])
+        except ValueError:
+            return None, "line %d: source_id %r" % (n, r[ix[0]][:40])
+        v = []
+        for i in ix[1:]:
+            try:
+                v.append(float(r[i]))
+            except ValueError:
+                v.append(float("nan"))
+        if not (math.isfinite(v[0]) and math.isfinite(v[1])):
+            return None, "line %d has no position (%r)" % (n, ",".join(r)[:100])
+        rows.append((sid, v))
+    rows.sort(key=lambda t: t[0])
+    return [v for _, v in rows], None
+
+
+def gaia_query(adql):
+    """rows (ra, dec, pmra, pmdec, G, BP-RP; nan where empty), in source_id order, for an ADQL query selecting
+    GAIA_COLUMNS from gaiadr3.gaia_source. Asks the servers of GAIA_TAP in turn until one answers with that table (see
+    gaia_table); raises when none does, or when the table reaches the row cap (the other server is not asked then)"""
+    q = urllib.parse.urlencode(dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=adql, MAXREC=str(GAIA_CAP)))
+    order = [t for t in GAIA_TAP if t[0] not in _GAIA_FAILED] + [t for t in GAIA_TAP if t[0] in _GAIA_FAILED]
+    errs, rows = [], None
+    for name, url in order:
+        try:
+            rows, why = gaia_table(http_get(url + "?" + q).decode("utf-8", "replace"))
+        except RuntimeError as e:
+            rows, why = None, str(e)
+        if rows is not None:
+            break
+        errs.append("%s: %s" % (name, why))
+        if name not in _GAIA_FAILED or len(errs) == len(order):
+            log("  Gaia: %s did not answer with the table (%s)%s" % (name, why[:160], "; asking %s" % order[len(errs)][0]
+                                                                     if len(errs) < len(order) else ""))
+        _GAIA_FAILED.add(name)
+    if rows is None:
+        raise RuntimeError("Gaia archive: no server answered with the table (%s)" % "; ".join(errs))
+    _GAIA_FAILED.discard(name)
+    if len(rows) >= GAIA_CAP:
+        raise RuntimeError("Gaia query hit the %d-row cap; refusing a truncated star list" % GAIA_CAP)
+    GAIA_ANSWERS[name] = GAIA_ANSWERS.get(name, 0) + 1
+    return np.array(rows, float).reshape(-1, 6)
 
 
 def gaia_cone(ra, dec, radius_deg, gmax=21.0):
@@ -568,22 +897,7 @@ def gaia_cone(ra, dec, radius_deg, gmax=21.0):
     adql = ("SELECT TOP %d source_id, ra, dec, pmra, pmdec, phot_g_mean_mag, bp_rp FROM gaiadr3.gaia_source "
             "WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',%.7f,%.7f,%.5f)) "
             "AND (phot_g_mean_mag < %.2f OR phot_g_mean_mag IS NULL)" % (GAIA_CAP, ra, dec, radius_deg, gmax))
-    q = urllib.parse.urlencode(dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=adql, MAXREC=str(GAIA_CAP)))
-    raw = http_get("https://gea.esac.esa.int/tap-server/tap/sync?" + q).decode("utf-8", "replace")
-    if not raw.startswith("source_id"):
-        raise RuntimeError("Gaia archive: unexpected answer %r" % raw[:200])
-    rd = csv.DictReader(io.StringIO(raw))
-    rows = []
-    for r in rd:
-        def f(k):
-            try:
-                return float(r[k])
-            except (ValueError, TypeError):
-                return float("nan")
-        rows.append((f("ra"), f("dec"), f("pmra"), f("pmdec"), f("phot_g_mean_mag"), f("bp_rp")))
-    if len(rows) >= GAIA_CAP:
-        raise RuntimeError("Gaia query hit the %d-row cap; refusing a truncated star list" % GAIA_CAP)
-    return np.array(rows, float).reshape(-1, 6)
+    return gaia_query(adql)
 
 
 def gaia_faint_cone(ra, dec, radius_deg, gmin=21.0):
@@ -592,21 +906,7 @@ def gaia_faint_cone(ra, dec, radius_deg, gmin=21.0):
     adql = ("SELECT TOP %d source_id, ra, dec, pmra, pmdec, phot_g_mean_mag, bp_rp FROM gaiadr3.gaia_source "
             "WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',%.7f,%.7f,%.5f)) AND phot_g_mean_mag >= %.2f"
             % (GAIA_CAP, ra, dec, radius_deg, gmin))
-    q = urllib.parse.urlencode(dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=adql, MAXREC=str(GAIA_CAP)))
-    raw = http_get("https://gea.esac.esa.int/tap-server/tap/sync?" + q).decode("utf-8", "replace")
-    if not raw.startswith("source_id"):
-        raise RuntimeError("Gaia archive: unexpected answer %r" % raw[:200])
-    rows = []
-    for r in csv.DictReader(io.StringIO(raw)):
-        def f(k):
-            try:
-                return float(r[k])
-            except (ValueError, TypeError):
-                return float("nan")
-        rows.append((f("ra"), f("dec"), f("pmra"), f("pmdec"), f("phot_g_mean_mag"), f("bp_rp")))
-    if len(rows) >= GAIA_CAP:
-        raise RuntimeError("Gaia query hit the %d-row cap; refusing a truncated star list" % GAIA_CAP)
-    return np.array(rows, float).reshape(-1, 6)
+    return gaia_query(adql)
 
 
 def gaia_at_epoch(cat, year):
@@ -857,7 +1157,7 @@ def known_object_verdicts(cands, known, keys, exp_min, pred_V=float("nan"), pred
                         "known object %s %.1f\" away is predicted at %s, too faint to be this source" % (k["label"], d, vtxt)
                 else:
                     c["rejected"] = (c["rejected"] + "; " if c["rejected"] else "") + "known object " + k["label"]
-            elif not (np.isfinite(e) and e > KNOWN_MAX_ERR):  # a comet's place this far back is never trusted
+            elif comet or not (np.isfinite(e) and e > KNOWN_MAX_ERR):  # a comet's place this far back is never trusted
                 r = max(3.0 * e, 60.0 if comet else 0.0) if np.isfinite(e) else 60.0
                 if d <= r and not faint:
                     c.setdefault("known_uncertain", []).append(k["label"])
@@ -955,6 +1255,25 @@ def forced_amp(r, x0, y0, sigma_px, half=4):
     return float(c[0])
 
 
+def blank_at(img, x0, y0, half=4):
+    """True when the scan holds no plate at (x0, y0) (0-based): every pixel of the box there has one value (padding
+    or a dead patch), or some are not numbers. Such a place reads as empty sky, which it is not."""
+    xi = int(round(x0)); yi = int(round(y0))
+    box = img[max(yi - half, 0):yi + half + 1, max(xi - half, 0):xi + half + 1]
+    return box.size == 0 or not np.isfinite(box).all() or float(np.ptp(box)) == 0.0
+
+
+def blank_area(img, half=4):
+    """True when some 9 x 9 block of the cutout (on a grid) holds one value or a value that is not a number: padding
+    or a dead patch, which the noise, the detection limits and the artificial stars would take for sky"""
+    k = 2 * half + 1
+    ny, nx = (img.shape[0] // k) * k, (img.shape[1] // k) * k
+    if ny == 0 or nx == 0:
+        return True
+    b = np.asarray(img[:ny, :nx], float).reshape(ny // k, k, nx // k, k)
+    return bool((~np.isfinite(b)).any() or (np.ptp(b, axis=(1, 3)) == 0.0).any())
+
+
 def clean_spots(det, shape, n, rng, min_sep_px=6.0, edge=8):
     """random positions (0-based) at least min_sep_px from every detection and inside the margins"""
     ny, nx = shape
@@ -972,7 +1291,7 @@ def clean_spots(det, shape, n, rng, min_sep_px=6.0, edge=8):
 
 def forced_noise(r, det, sigma_px, rng, n=150):
     """the scatter of forced amplitudes at empty places: the real noise, correlations included"""
-    a = [forced_amp(r, x, y, sigma_px) for x, y in clean_spots(det, r.shape, n, rng)]
+    a = [forced_amp(r, x, y, sigma_px) for x, y in clean_spots(det, r.shape, n, rng) if not blank_at(r, x, y)]
     a = np.array([v for v in a if np.isfinite(v)])
     if a.size < 20:
         return float("nan")
@@ -1091,27 +1410,38 @@ def refine_centroid(r, cx, cy, half=3, it=6):
     return cx, cy, fwhm
 
 
-def fit_astrometry(det, h, gaia_ep, ra0, dec0, match_arcsec=3.0):
-    """match detections to Gaia stars WITH proper motion at the plate epoch and fit standard coordinates as
-    polynomials of pixel x, y. Every Gaia source (with or without proper motion) counts for the blend test."""
-    if len(det) == 0 or len(gaia_ep) == 0:
-        return None
+CROWDED_HIST_GMAX = 18.0    # crowded-field fallback: Gaia stars used for the offset histogram
+CROWDED_BLEND_DMAG = 2.5    # crowded-field fallback: a neighbour counts as a blend when brighter than the star's G + this
+
+
+def _astrometry_pairs(det, h, gaia_ep, ra0, dec0, match_arcsec, crowded):
+    """detection-Gaia pairs for fit_astrometry. Normal rule: a detection is used when its nearest Gaia star with proper
+    motion is within match_arcsec and no other Gaia source of any brightness is within twice that. Crowded-field rule
+    (used only when the normal one leaves fewer than 6 pairs, as near the galactic plane, where some Gaia source lies
+    within 6" of every star): the offset histogram uses stars brighter than G CROWDED_HIST_GMAX, and a neighbour within
+    twice match_arcsec counts as a blend only when brighter than the matched star's G + CROWDED_BLEND_DMAG (fainter ones
+    carry under a tenth of its light)."""
     from scipy.spatial import cKDTree
     ra, dec = dss_pix2sky(h, det[:, 0], det[:, 1])
     dxi, deta = tangent(ra, dec, ra0, dec0)
     axi, aeta = tangent(gaia_ep[:, 0], gaia_ep[:, 1], ra0, dec0)
     alltree = cKDTree(np.column_stack([axi, aeta]))
     pm = gaia_ep[:, 3] > 0.5 if gaia_ep.shape[1] > 3 else np.ones(len(gaia_ep), bool)
-    gaia_ep = gaia_ep[pm]
-    if len(gaia_ep) < 6:
+    gaia_pm = gaia_ep[pm]
+    if len(gaia_pm) < 6:
         return None
     gxi, geta = axi[pm], aeta[pm]
     # global shift from an offset histogram (the header solution may be off by several arcsec)
     gtree = cKDTree(np.column_stack([gxi, geta]))
+    hsel = (gaia_pm[:, 2] < CROWDED_HIST_GMAX) if crowded else np.ones(len(gaia_pm), bool)
+    if hsel.sum() < 6:
+        return None
+    htree = cKDTree(np.column_stack([gxi[hsel], geta[hsel]])) if crowded else gtree
+    hxi, heta = gxi[hsel], geta[hsel]
     offs = []
-    for i, nb in enumerate(gtree.query_ball_point(np.column_stack([dxi, deta]), 15.0)):
+    for i, nb in enumerate(htree.query_ball_point(np.column_stack([dxi, deta]), 15.0)):
         for j in nb:
-            offs.append((gxi[j] - dxi[i], geta[j] - deta[i]))
+            offs.append((hxi[j] - dxi[i], heta[j] - deta[i]))
     if not offs:
         return None
     offs = np.array(offs)
@@ -1123,15 +1453,53 @@ def fit_astrometry(det, h, gaia_ep, ra0, dec0, match_arcsec=3.0):
     if near.sum() >= 3:
         sx, sy = float(np.median(offs[near, 0])), float(np.median(offs[near, 1]))
     pairs = []
-    dd, jj = gtree.query(np.column_stack([dxi + sx, deta + sy]), k=1)
-    da, _ = alltree.query(np.column_stack([dxi + sx, deta + sy]), k=min(2, len(axi)))
-    da = np.atleast_2d(np.asarray(da).reshape(len(dxi), -1))
-    for i in range(len(dxi)):
-        second = da[i, 1] if da.shape[1] > 1 else 99.0
-        if dd[i] < match_arcsec and second > 2.0 * match_arcsec:  # skip blends (with any Gaia source)
-            pairs.append((i, int(jj[i])))
-    if len(pairs) < 6:
+    q = np.column_stack([dxi + sx, deta + sy])
+    dd, jj = gtree.query(q, k=1)
+    if not crowded:
+        da, _ = alltree.query(q, k=min(2, len(axi)))
+        da = np.atleast_2d(np.asarray(da).reshape(len(dxi), -1))
+        for i in range(len(dxi)):
+            second = da[i, 1] if da.shape[1] > 1 else 99.0
+            if dd[i] < match_arcsec and second > 2.0 * match_arcsec:  # skip blends (with any Gaia source)
+                pairs.append((i, int(jj[i])))
+    else:
+        mate = np.flatnonzero(pm)                     # index in gaia_ep of each star with proper motion
+        for i in range(len(dxi)):
+            if dd[i] >= match_arcsec:
+                continue
+            k0 = mate[int(jj[i])]; gmax = gaia_ep[k0, 2] + CROWDED_BLEND_DMAG
+            if all(k == k0 or gaia_ep[k, 2] >= gmax for k in alltree.query_ball_point(q[i], 2.0 * match_arcsec)):
+                pairs.append((i, int(jj[i])))
+    return pairs, gxi, geta, gaia_pm
+
+
+MIN_REF_STARS = 25             # a plate solution from fewer stars (a first-order fit) is not reportable (audit 5, m4)
+
+
+def ref_star_reason(n):
+    """why a plate solution from n reference stars (counted after the fit's clip) may not be reported (None: it may).
+    Fewer than MIN_REF_STARS pairs give a first-order fit, accepted without a check of its own (a synthetic case was
+    0.47" off); a second-order fit clipped below MIN_REF_STARS is refused too"""
+    if isinstance(n, (int, float)) and n < MIN_REF_STARS:
+        return "plate solution from %d stars (fewer than %d)" % (n, MIN_REF_STARS)
+    return None
+
+
+def fit_astrometry(det, h, gaia_ep, ra0, dec0, match_arcsec=3.0):
+    """match detections to Gaia stars WITH proper motion at the plate epoch and fit standard coordinates as
+    polynomials of pixel x, y. Every Gaia source (with or without proper motion) counts for the blend test; in a
+    crowded field only those that carry a tenth of the star's light or more (see _astrometry_pairs). The result's
+    'crowded' says which rule was used."""
+    if len(det) == 0 or len(gaia_ep) == 0:
         return None
+    crowded = False
+    got = _astrometry_pairs(det, h, gaia_ep, ra0, dec0, match_arcsec, False)
+    if got is None or len(got[0]) < 6:
+        crowded = True
+        got = _astrometry_pairs(det, h, gaia_ep, ra0, dec0, match_arcsec, True)
+    if got is None or len(got[0]) < 6:
+        return None
+    pairs, gxi, geta, gaia_ep = got
     pi = np.array([p[0] for p in pairs]); pj = np.array([p[1] for p in pairs])
     x = det[pi, 0]; y = det[pi, 1]
     xc = (h["NAXIS1"] + 1) / 2.0; yc = (h["NAXIS2"] + 1) / 2.0
@@ -1156,7 +1524,33 @@ def fit_astrometry(det, h, gaia_ep, ra0, dec0, match_arcsec=3.0):
     rms = math.sqrt(np.mean(rx[keep] ** 2 + ry[keep] ** 2) / 2.0)
     return dict(order=order, cx=cx, cy=cy, xc=xc, yc=yc, ra0=ra0, dec0=dec0, n=int(keep.sum()), rms=rms,
                 gmag=gaia_ep[pj[keep], 2], flux=det[pi[keep], 2], matched_det=set(pi.tolist()),
-                res_x=rx[keep], res_y=ry[keep], npar=M.shape[1])
+                res_x=rx[keep], res_y=ry[keep], npar=M.shape[1], crowded=crowded)
+
+
+def invert_astrometry_many(fit, h, ra, dec):
+    """pixels (1-based) of many ra, dec at once: the same Newton steps as invert_astrometry, on arrays (audit 5, M4)"""
+    ra = np.asarray(ra, float); dec = np.asarray(dec, float)
+    if len(ra) == 0:
+        return np.zeros(0), np.zeros(0)
+    x, y = dss_sky2pix(h, ra, dec)
+    x = np.array(x, float).reshape(-1); y = np.array(y, float).reshape(-1)
+    txi, teta = tangent(ra, dec, fit["ra0"], fit["dec0"])
+    live = np.ones(len(x), bool)
+    for _ in range(10):
+        M0 = design(x - fit["xc"], y - fit["yc"], fit["order"])
+        Mx = design(x + 1 - fit["xc"], y - fit["yc"], fit["order"])
+        My = design(x - fit["xc"], y + 1 - fit["yc"], fit["order"])
+        xi0, et0 = M0 @ fit["cx"], M0 @ fit["cy"]
+        a11, a21 = Mx @ fit["cx"] - xi0, Mx @ fit["cy"] - et0
+        a12, a22 = My @ fit["cx"] - xi0, My @ fit["cy"] - et0
+        det_ = a11 * a22 - a12 * a21
+        rx, ry = txi - xi0, teta - et0
+        dx = (a22 * rx - a12 * ry) / det_; dy = (-a21 * rx + a11 * ry) / det_
+        x = np.where(live, x + dx, x); y = np.where(live, y + dy, y)
+        live = live & ~((np.abs(dx) < 1e-4) & (np.abs(dy) < 1e-4))
+        if not live.any():
+            break
+    return x, y
 
 
 def invert_astrometry(fit, h, ra, dec):
@@ -1230,11 +1624,143 @@ def read_plan(out):
     return json.load(open(os.path.join(out, "plan.json")))
 
 
+# a plate's band, from the emulsion its header names (DSS headers: POSS-I 103aE and 103aO, POSS-II and the UK Schmidt
+# surveys IIIaF, IIIaJ and IVN, AAO-R Tech Pan 4415, Quick V IIaD)
+EMULSION_BAND = {"103AE": "red", "103AF": "red", "IIIAF": "red", "4415": "red", "TECHPAN4415": "red",
+                 "103AO": "blue", "IIAO": "blue", "IIIAJ": "blue",
+                 "IVN": "ir", "IN": "ir", "IIAD": "V", "103AD": "V"}
+
+
+def plate_band(h):
+    """red, blue, ir or V from the header's EMULSION; a POSS-I plate without one by its region (XE red, XO blue);
+    None when the emulsion is not one known here"""
+    em = str(h.get("EMULSION", "") or "").strip().upper().replace(" ", "").replace("-", "")
+    if em in EMULSION_BAND:
+        return EMULSION_BAND[em]
+    if "4415" in em:        # Tech Pan 4415 (AAO-R), however the header spells it
+        return "red"
+    if not em:
+        reg = str(h.get("REGION", "") or "").strip()
+        return {"XE": "red", "XO": "blue"}.get(reg[:2]) if re.match(r"^X[EO]\d{3}$", reg) else None
+    return None
+
+
+def shown_absent(static_test, band, bands):
+    """True when a plate of another date in the candidate plate's own band shows the candidate absent. bands gives each
+    comparison plate's band by its name. The other verdicts are no such test: "off" (its place is not on that cutout,
+    or the cutout is blank there), "too shallow", "unclear" and "neighbor" (another source stands there). A plate of
+    another band is none either: the expected depth assumes an ordinary color, so a very red or very blue fixed source
+    reads "absent" on a plate of the other color (rc4 and dev20 reviews)."""
+    return band is not None and any(t[2] == "absent" and bands.get(t[0]) == band for t in static_test)
+
+
+def source_beside(static_test):
+    """the plates of another date, in any band, that show a source beside the candidate's place (verdict "neighbor"):
+    the candidate may be that source, seen a little off its place"""
+    return [t for t in static_test if t[2] == "neighbor"]
+
+
+NEAR_NOTE_ARCSEC = 6.0
+
+
+def sources_near(b, comps, det, fit, h, r_img, sigma_px, noise_t):
+    """sources that a plate of another date shows 1.5-6" from the candidate b's place, at least half as bright as the
+    candidate would be there, and that this plate does not show (no other detection within 2" and, 4" or more from the
+    candidate, a forced S/N under 2 at their place once the candidate's own image is taken out): the candidate may be
+    such a source, moved or seen off its place. A plate of another date with no expected S/N (no zero point) is skipped.
+    "neighbor" (static_test) reaches only about 3". These are for the check by hand and do not hold the plate back.
+    Returns [survey, date, distance (arcsec), S/N there] for each."""
+    exp = {t[0]: t[4] for t in b["static_test"] if len(t) > 4 and t[4] is not None and np.isfinite(t[4])}
+    if not len(det):
+        return []
+    tra, tdec = apply_astrometry(fit, det[:, 0], det[:, 1])
+    cd = math.cos(math.radians(b["dec"]))
+    sep = lambda ra1, de1, ra2, de2: np.hypot(((ra1 - ra2 + 180.0) % 360.0 - 180.0) * cd, de1 - de2) * 3600.0  # noqa: E731
+    others = sep(tra, tdec, b["ra"], b["dec"]) > 1.0          # this plate's detections other than the candidate
+    out = []
+    r_t = []       # this plate with the candidate's own image taken out, made when first needed (dev21 check, m1)
+
+    def without_candidate():
+        if not r_t:
+            rr = np.array(r_img, float, copy=True)
+            a = b.get("amp")
+            if a is not None and np.isfinite(a) and np.isfinite(b.get("x", np.nan)) and np.isfinite(b.get("y", np.nan)):
+                xc, yc = b["x"] - 1.0, b["y"] - 1.0
+                n = int(math.ceil(5.0 * sigma_px))
+                ya, yb = max(int(yc) - n, 0), min(int(yc) + n + 1, rr.shape[0])
+                xa, xb = max(int(xc) - n, 0), min(int(xc) + n + 1, rr.shape[1])
+                if ya < yb and xa < xb:
+                    yy, xx = np.mgrid[ya:yb, xa:xb]
+                    rr[ya:yb, xa:xb] -= a * np.exp(-((xx - xc) ** 2 + (yy - yc) ** 2) / (2.0 * sigma_px ** 2))
+            r_t.append(rr)
+        return r_t[0]
+    for cp in comps:
+        e = exp.get(cp["name"])
+        if e is None or not len(cp["det"]):
+            continue
+        cra, cdec = apply_astrometry(cp["fit"], cp["det"][:, 0], cp["det"][:, 1])
+        d = sep(cra, cdec, b["ra"], b["dec"])
+        for j in np.where((d > 1.5) & (d <= NEAR_NOTE_ARCSEC))[0]:
+            snr = forced_amp(cp["r"], cp["det"][j, 0] - 1.0, cp["det"][j, 1] - 1.0, cp["spx"]) / cp["noise"]
+            if not (np.isfinite(snr) and snr >= 0.5 * e):
+                continue
+            if np.any(others & (sep(tra, tdec, cra[j], cdec[j]) <= 2.0)):
+                continue                                   # on this plate too: a field star
+            if d[j] >= 4.0 and np.isfinite(noise_t) and noise_t > 0:
+                try:
+                    xt, yt = invert_astrometry(fit, h, float(cra[j]), float(cdec[j]))
+                    at = forced_amp(without_candidate(), xt - 1.0, yt - 1.0, sigma_px)
+                except Exception:  # noqa
+                    at = float("nan")
+                if np.isfinite(at) and at / noise_t >= 2.0:
+                    continue                               # faint, but there on this plate too
+            out.append([cp["name"], cp["date"], round(float(d[j]), 1), round(float(snr), 1)])
+    return out
+
+
+SUBJECT_KEYS = {"designation", "names", "horizons_command", "years", "surveys", "survey_years", "comparison_surveys",
+                "box_factor", "min_box_arcsec", "cutout_arcmin", "nsig", "sample_deg", "min_move_arcsec", "min_elongation",
+                "check_known", "blend_fwhm", "note"}
+
+
+class SubjectError(ValueError):
+    pass
+
+
+def check_subject(cfg):
+    """refuse a subject with a setting this version does not know (a misspelled one would be passed over without notice)
+    or with a search box smaller than the 3-sigma region"""
+    if not isinstance(cfg, dict) or not str(cfg.get("designation", "")).strip():
+        raise SubjectError("the subject file needs a \"designation\"")
+    unknown = sorted(set(cfg) - SUBJECT_KEYS)
+    if unknown:
+        raise SubjectError("unknown setting%s in the subject file: %s (known: %s)"
+                           % ("s" if len(unknown) > 1 else "", ", ".join(unknown), ", ".join(sorted(SUBJECT_KEYS))))
+    for k in ("surveys", "comparison_surveys"):   # a misspelled survey would read as an archive failure
+        if k in cfg:
+            v = cfg[k]
+            if not isinstance(v, list) or not v or not all(isinstance(x, str) and x in SURVEYS for x in v):
+                raise SubjectError("%s must be a list of survey names from %s (it is %r)" % (k, ", ".join(SURVEYS), v))
+    for k, lo in (("box_factor", 1.0), ("min_box_arcsec", 0.0)):
+        if k in cfg:
+            v = cfg[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < lo:
+                raise SubjectError("%s must be a number of %g or more (it is %r)" % (k, lo, v))
+    return cfg
+
+
 def search_half_box(cfg, pl):
     """half-widths (arcsec) of the search box in RA and Dec: box_factor x 3-sigma + 3", at least min_box_arcsec"""
     k = cfg.get("box_factor", 1.5)
     return (max(k * pl["ra3"] + 3.0, cfg.get("min_box_arcsec", 0.0)),
             max(k * pl["dec3"] + 3.0, cfg.get("min_box_arcsec", 0.0)))
+
+
+def box_too_small(hb, pl, sig_ra, sig_dec):
+    """None when the search half-box hb holds 3 sigma of a candidate (the prediction's error and the candidate's own, in
+    quadrature), else the half-widths it would need. A box that is not a number, or an error that is not, is too small."""
+    need = (3.0 * math.hypot(pl["ra3"] / 3.0, sig_ra), 3.0 * math.hypot(pl["dec3"] / 3.0, sig_dec))
+    return None if (hb[0] >= need[0] and hb[1] >= need[1]) else need
 
 
 def box_on_cutout(h, ra, dec, half_arcsec):
@@ -1278,10 +1804,26 @@ def check_target_names(cfg, target):
                               "check the Horizons command and the names" % (target, cfg["horizons_command"], bad))
 
 
+def require_target_names(desig, cmd, targets):
+    """the trail mode's name check (audit 4, M3): the Horizons command must find one object (targets: the 'Target body
+    name' of each plate's ephemeris, which must agree and not be empty), and the designation must be a name of it.
+    Unlike check_target_names, a missing target name fails."""
+    targets = sorted(set(t for t in targets if t))
+    if not any(name_keys([desig])):
+        raise SubjectMismatch("the designation %r gives no name to check" % desig)
+    if not targets:
+        raise SubjectMismatch("JPL Horizons gave no target name for %r, so the designation %r cannot be checked" % (cmd, desig))
+    if len(targets) > 1:
+        raise SubjectMismatch("JPL Horizons gave different targets for %r on the two plates: %s" % (cmd, targets))
+    check_target_names(dict(designation=desig, names=[desig], horizons_command=cmd), targets[0])
+
+
 def step_plan(cfg, out):
     cmd = cfg["horizons_command"]
     y0, y1 = cfg["years"]
     status = os.path.join(out, "plan_status.txt")
+    with open(status, "w") as f:  # until the end says otherwise: a plan stopped part way must not be measured
+        f.write("INCOMPLETE %sZ  plan started, not finished\n" % dt.datetime.now(dt.timezone.utc).isoformat()[:19])
     log("Track %s %d-%d ..." % (cfg["designation"], y0, y1))
     try:
         track = horizons_track(cmd, "%d-01-01" % y0, "%d-01-01" % (y1 + 1), "5 d")
@@ -1376,10 +1918,10 @@ def step_plan(cfg, out):
         if same:
             keep.append(pl)
         time.sleep(0.3)
-    with open(os.path.join(out, "plates_all.json"), "w") as f:
-        json.dump(plates, f, indent=1)
-    with open(os.path.join(out, "plan.json"), "w") as f:
-        json.dump(keep, f, indent=1)
+    for fn_, obj_ in (("plates_all.json", plates), ("plan.json", keep)):   # written whole, then put in place
+        with open(os.path.join(out, fn_ + ".part"), "w") as f:
+            json.dump(obj_, f, indent=1)
+        os.replace(os.path.join(out, fn_ + ".part"), os.path.join(out, fn_))
     with open(os.path.join(out, "fetch_status.txt"), "w") as f:  # a new plan needs a new fetch before measuring
         f.write("INCOMPLETE %sZ  new plan, not fetched yet\n" % dt.datetime.now(dt.timezone.utc).isoformat()[:19])
     unread = sorted(p_ for p_, w_ in refused.items() if not w_.startswith("used only"))
@@ -1516,6 +2058,9 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
                clock_min=info.get("clock_min"), clock_source=info.get("clock_source"),
                clock_from_partner=info.get("clock_from_partner"),
                target_name=pl.get("target_name", ""))
+    if blank_area(img):     # dev21 check, m3: the errors would be measured on padding as well as sky
+        res["flag"] = (res["flag"] + "; " if res["flag"] else "") + "the cutout has a blank area (padding or a dead patch)"
+        res["reportable"] = False
     cov_o, cov_src = ellipse_cov(pl)
     res["uncertainty_source"] = cov_src
     if cov_o is None:
@@ -1535,6 +2080,12 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
         res["status"] = "astrometry failed (too few Gaia matches)"
         return res, []
     res.update(n_ref=fit["n"], rms_arcsec=round(fit["rms"], 3), order=fit["order"], psf_sigma_px=round(sigma_px, 3))
+    if fit.get("crowded"):      # audit 5, M1: a crowded-field solution is never reported
+        res["flag"] = (res["flag"] + "; " if res["flag"] else "") + "plate solved with the crowded-field rule"
+        res["reportable"] = False
+    if ref_star_reason(fit["n"]):   # audit 5, m4
+        res["flag"] = (res["flag"] + "; " if res["flag"] else "") + ref_star_reason(fit["n"])
+        res["reportable"] = False
     ra, dec = apply_astrometry(fit, det[:, 0], det[:, 1])
     zp = phot_zero(fit)
     dxi, deta = tangent(ra, dec, ra0, dec0)
@@ -1557,8 +2108,10 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
     for fn in sorted(os.listdir(os.path.join(out, "cutouts"))):
         if not fn.startswith(tag + "__cmp_") or not fn.endswith(".fits"):
             continue
-        ch = fits.open(os.path.join(out, "cutouts", fn))[0]
         name = fn.split("__cmp_")[1][:-5]
+        if name not in cfg.get("comparison_surveys", SURVEYS):   # a cutout from an earlier fetch with other settings
+            continue
+        ch = fits.open(os.path.join(out, "cutouts", fn))[0]
         try:
             cinfo = comparison_info(ch.header)
         except Exception as e:  # noqa
@@ -1578,11 +2131,14 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
         cfit = fit_astrometry(cdet, ch.header, gaia_at_epoch(gcat, decyear(cinfo["mid"])), ra0, dec0)
         if cfit is None:
             same_night.append("%s %s (astrometry failed; not used)" % (name, cinfo["mid"].isoformat()[:10])); continue
+        if cfit.get("crowded"):     # audit 5, M1: a comparison plate solved by the crowded-field rule is not used
+            same_night.append("%s %s (crowded-field plate solution; not used)" % (name, cinfo["mid"].isoformat()[:10])); continue
         cr = residual_image(cimg)
         cnoise_f = forced_noise(cr, cdet, cspx, rng)
-        if not np.isfinite(cnoise_f):
+        if not (np.isfinite(cnoise_f) and cnoise_f > 0.0):
             same_night.append("%s %s (noise not measurable; not used)" % (name, cinfo["mid"].isoformat()[:10])); continue
-        comps.append(dict(name=name, plate_id=cinfo["plate"], date=cinfo["mid"].isoformat()[:10], h=ch.header, fit=cfit, r=cr, det=cdet,
+        comps.append(dict(name=name, plate_id=cinfo["plate"], date=cinfo["mid"].isoformat()[:10], h=ch.header, fit=cfit, r=cr, det=cdet, img=cimg,
+                          band=plate_band(ch.header),
                           note=("; header date implausible" if "implausible" in cinfo.get("flag", "") else ""),
                           spx=cspx, zp=phot_zero(cfit), noise=cnoise_f,
                           cscale=math.sqrt(abs(cfit["cx"][1] * cfit["cy"][2] - cfit["cx"][2] * cfit["cy"][1]))))
@@ -1677,7 +2233,7 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
                 c["static_test"].append([cp["name"], cp["date"], "off"]); continue
             x0, y0 = xc - 1.0, yc - 1.0
             amp = forced_amp(cp["r"], x0, y0, cp["spx"])
-            if not np.isfinite(amp) or not np.isfinite(cp["noise"]):
+            if not np.isfinite(amp) or not np.isfinite(cp["noise"]) or blank_at(cp["img"], x0, y0):
                 c["static_test"].append([cp["name"], cp["date"], "off"]); continue
             snr = amp / cp["noise"]
             exp_snr = float("nan")
@@ -1694,6 +2250,10 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
                 verdict = "too shallow" if (np.isfinite(exp_snr) and exp_snr < 5.0) else "unclear"
             c["static_test"].append([cp["name"], cp["date"], verdict, round(float(snr), 1),
                                      round(float(exp_snr), 1) if np.isfinite(exp_snr) else None])
+    own_band = plate_band(h)
+    bands = {cp["name"]: cp["band"] for cp in comps}
+    res["plate_band"] = own_band       # (not "band", which is the magnitude band: Rc, Bj)
+    res["comparison_bands"] = bands
     # ---- verdicts
     for c in cands:
         why = []
@@ -1710,8 +2270,8 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
             notes.append("brighter star within 12\" (centroid may be pulled)")
         if "blend" in c:
             notes.append("blended: fitted jointly with a source %s\" away" % "/".join("%.1f" % v for v in c["blend"]["neighbors_arcsec"]))
-        if not any(t[2] == "absent" for t in c["static_test"]):
-            notes.append("not shown absent on any other-date plate")
+        if not shown_absent(c["static_test"], own_band, bands):
+            notes.append("not shown absent on any other-date plate in this plate's band")
         c["note"] = "; ".join(notes)
     # known asteroids and comets at that moment (SkyBoT), other than the target itself; the cone holds the whole box
     # plus 600", so every object whose place is known to 200" or better (3 sigma 600") and could reach into the box is in it
@@ -1787,6 +2347,8 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
         res["reportable"] = False
     res["n_in_box"] = len(cands); res["n_candidates"] = len(good); res["n_within_3sigma"] = len(inside)
     res["rate_arcsec_h"] = round(pl.get("rate", float("nan")), 3)
+    res["rate_ra_arcsec_h"] = round(pl.get("dra_rate", float("nan")), 3)      # east (RA x cos Dec) and north, for the
+    res["rate_dec_arcsec_h"] = round(pl.get("ddec_rate", float("nan")), 3)    # report's same-night comparison
     res["half_exposure_shift_arcsec"] = round(pl.get("rate", 0.0) * info["exp_min"] / 120.0, 2)
     res["comparison_dates"] = ["%s %s %s (noise %.0f%s)" % (c["name"], c["plate_id"], c["date"], c["noise"], c["note"]) for c in comps]
     res["n_comparison_plates"] = len(comps)  # distinct plates
@@ -1803,6 +2365,35 @@ def measure_one(cfg, out, pl, gaia_fn=gaia_cone, show=True, known_fn=None, gaia_
                    best_rms_mag=b.get("rms_mag", float("nan")),
                    best_blend=b["blend"]["neighbors_arcsec"] if "blend" in b else None)
         res["result"] = "unique candidate within 3 sigma"
+        if comps and not shown_absent(b["static_test"], own_band, bands):
+            # a fixed source cannot be told from a slow object on one night's plates: only a plate of another date can,
+            # and none here could (the place off its cutout, the plate too shallow, the reading unclear, another band)
+            res["flag"] = (res["flag"] + "; " if res["flag"] else "") + \
+                "no plate of another date in this plate's band (%s) could show the candidate absent" % (own_band or "band not known")
+            res["reportable"] = False
+        near = sources_near(b, comps, det, fit, h, r_img, sigma_px,
+                            forced_noise(r_img, det, sigma_px, np.random.default_rng(271828))) if comps else []
+        res["near_sources"] = near
+        if near:    # (dev20 review, M1; Stefano 28 Nov: note it, don't hold it back)
+            res["best_note"] = (res["best_note"] + "; " if res["best_note"] else "") + \
+                "a plate of another date shows a source this plate does not show near the candidate (%s): check by hand" % \
+                ", ".join("%.1f\" away on %s %s" % (n_[2], n_[0], n_[1]) for n_ in near[:3])
+        inj = (b.get("err_parts") or {}).get("injected") or [float("nan")] * 2
+        if not all(v is not None and np.isfinite(v) for v in inj[:2]):   # rc5 review: else only the formal error is left
+            res["flag"] = (res["flag"] + "; " if res["flag"] else "") + \
+                "the artificial-star errors could not be measured (the field is too crowded), so the error would be the formal one"
+            res["reportable"] = False
+        nb = source_beside(b["static_test"])
+        if nb:      # rc4 review, major: one "absent" does not outweigh a source seen beside the place on another plate
+            res["flag"] = (res["flag"] + "; " if res["flag"] else "") + "a plate of another date shows a source beside the candidate's place (%s): check by hand" \
+                % ", ".join("%s %s" % (t[0], t[1]) for t in nb)
+            res["reportable"] = False
+        hb = search_half_box(cfg, pl)
+        need = box_too_small(hb, pl, b["sig_ra_arcsec"], b["sig_dec_arcsec"])
+        if need:
+            res["flag"] = (res["flag"] + "; " if res["flag"] else "") + \
+                "the search box (%.1f\" x %.1f\") is smaller than 3 sigma of the candidate (%.1f\" x %.1f\")" % (hb + need)
+            res["reportable"] = False
         if b.get("known_uncertain"):
             res["flag"] = (res["flag"] + "; " if res["flag"] else "") + \
                 "the candidate could be known object %s, whose place is uncertain; check by hand" % ", ".join(b["known_uncertain"])
@@ -1860,6 +2451,7 @@ def make_picture(out, tag, img, h, fit, pl, cands, bx, by):
 
 
 def step_measure(cfg, out):
+    gaia0 = dict(GAIA_ANSWERS)
     plan = read_plan(out)
     st = os.path.join(out, "fetch_status.txt")  # (folders from version 1.0.0 have none)
     if os.path.exists(st) and not open(st).read().startswith("COMPLETE"):
@@ -1883,7 +2475,8 @@ def step_measure(cfg, out):
                 (", %s %.2f +- %.1f" % (r["best_band"], r["best_band_mag"], r["best_rms_mag"]))
                 if r.get("best_band") and np.isfinite(r.get("best_band_mag", float("nan"))) else ""))
             if "best_dra" in r else ""))
-    write_json(os.path.join(out, "results.json"), dict(version=VERSION, subject=cfg["designation"], plates=rows, candidates=allc))
+    write_json(os.path.join(out, "results.json"), dict(version=VERSION, rules=RULES, subject=cfg["designation"], plates=rows, candidates=allc,
+                                                       gaia_answers=gaia_answers_since(gaia0)))
     keys = ["plate", "mid", "exp_min", "site", "mpc", "V", "pred_ra", "pred_dec", "ra3", "dec3", "smaa", "smia", "theta",
             "n_ref", "rms_arcsec", "n_in_box", "n_candidates", "n_within_3sigma", "result", "best_ra", "best_dec",
             "best_dra", "best_ddec", "best_sig_ra", "best_sig_dec", "best_dist_sigma", "best_mag", "best_snr",
@@ -1895,6 +2488,62 @@ def step_measure(cfg, out):
             w.writerow(r)
     log("-> results.csv, results.json, pictures/")
 
+def poss1_time_lines(rows):
+    """comment lines on how each POSS-I plate's time was made, under this version's rule: a red plate with Hill's own
+    clock takes it on the start as written (hours and hundredths), one without it takes the survey median on the start
+    rounded to the whole minute, and a blue plate takes the start rounded to the whole minute with no correction. The
+    first line names the date's sources, read from the part of each time note after '; date'."""
+    srcs = set()
+    for r in rows:
+        note = str(r.get("date_source") or r.get("time_note") or "")
+        dpart = note[note.find("; date"):] if "; date" in note else ""
+        if "Hill 2026" in dpart:
+            srcs.add("Hill (2026)")
+        if "Palomar log" in dpart:
+            srcs.add("the Palomar log")
+    out = ["obsTime = mid-exposure. Start read as hours and hundredths; UT date from %s." % " and ".join(sorted(srcs) or ["Hill (2026)"])]
+    for r in rows:
+        tau, src, lab = r.get("clock_min"), str(r.get("clock_source") or ""), r.get("label")
+        if not (isinstance(tau, (int, float)) and math.isfinite(tau)):
+            continue
+        if r.get("clock_from_partner"):
+            out.append("%s: clock %+.2f min, taken from its red partner plate (Hill (2026))." % (lab, tau))
+        elif src.startswith("written start") or str(r.get("region", "")).startswith("XO"):
+            out.append("%s: written start, rounded to the whole minute; no clock correction." % lab)
+        elif "median" in src:
+            out.append("%s: start rounded to the whole minute, clock %+.2f min (the survey median of Hill (2026))." % (lab, tau))
+        elif "on_line 0)" in src:   # Hill's prior for the plate, with no asteroid trail on it (audit 4, m5)
+            out.append("%s: clock %+.2f min (Hill (2026), his prior for this plate), on the start as written." % (lab, tau))
+        else:
+            out.append("%s: clock %+.2f min (Hill (2026), this plate), on the start as written." % (lab, tau))
+    return out
+
+
+def star_comments(rows, display):
+    """the comment block of a star-mode report: 1.2.0's (mpc_report.comment_lines) with the time lines of this version's
+    clock rule (poss1_time_lines) in place of 1.2.0's, which gave every plate Hill's clock and dated it from Hill alone.
+    The settings' own comment lines are added by the writer."""
+    text = ["Precovery of %s on POSS-I plates %s." % (display, mpc_report._join([r.get("label", "") for r in rows])),
+            "Measured on Digitized Sky Survey scans (STScI), DSS plates %s." % mpc_report._join([r.get("region", "") for r in rows]),
+            "Each plate refit to Gaia DR3 stars propagated to the plate epoch with proper motions."]
+    text += poss1_time_lines(rows)
+    for r in rows:
+        nb = r.get("best_blend")
+        if nb:
+            text.append("%s: fitted jointly with a source %s\" away that blends with the image." % (
+                r.get("label"), "/".join("%.1f" % v for v in nb)))
+    text.append("rmsRA (RA*cos Dec) and rmsDec from the plate solution and artificial images placed on the plate; "
+                "rmsTime from the plate clock.")
+    if any(mpc_report.row_has_mag(r) for r in rows):
+        text.append("mag: fitted peak, calibrated on isolated Gaia DR3 stars within 1 mag on the same plate, with G "
+                    "and BP-RP converted to Cousins R (red plates) and Johnson B (blue plates) with the relations of "
+                    "the Gaia DR3 documentation; no color term.")
+    out = []
+    for t in text:
+        out += mpc_report._wrap(t)
+    return out
+
+
 def step_report(out, settings):
     """the report file for the MPC from results.json: report_<folder>.psv in the output folder"""
     res = json.load(open(os.path.join(out, "results.json")))
@@ -1905,7 +2554,9 @@ def step_report(out, settings):
         if fn.startswith("report_") and fn.endswith(".psv"):
             os.remove(os.path.join(out, fn))
     try:
-        rep = mpc_report.write_report(rows, target, settings, VERSION, path)
+        keep, _ = mpc_report.select_rows(rows)
+        comments = star_comments(keep, mpc_report.object_ids(target)[2]) if keep else None
+        rep = mpc_report.write_report(rows, target, settings, VERSION, path, comments=comments)
     except ValueError as e:  # SettingsError included
         log("-> no report: %s" % e)
         return None
@@ -1953,6 +2604,7 @@ def self_test():
         h["PLTDECSN"] = "-" if dec_c < 0 else "+"; ad = abs(dec_c)
         h["PLTDECD"] = int(ad); h["PLTDECM"] = int((ad - int(ad)) * 60); h["PLTDECS"] = ((ad - int(ad)) * 60 - h["PLTDECM"]) * 60
         h["XPIXELSZ"] = 25.284450; h["YPIXELSZ"] = 25.284450; h["PLTSCALE"] = 67.2
+        h["EMULSION"] = "103aE"     # a POSS-I red plate unless a scene says otherwise
         h["PPO3"] = 176616.98338; h["PPO6"] = 177193.56115606
         h["AMDX1"] = 67.226; h["AMDX2"] = -0.23; h["AMDX3"] = 1.09; h["AMDX4"] = 1.2e-6; h["AMDX8"] = 2.3e-6
         h["AMDY1"] = 67.233; h["AMDY2"] = 0.226; h["AMDY3"] = -0.527; h["AMDY4"] = -7.3e-6; h["AMDY8"] = 2.2e-6
@@ -1997,26 +2649,46 @@ def self_test():
             x["DATE-OBS" if k_ == "DATE_OBS" else k_] = v_
         return x
     P = dict(TELESCOP="Palomar Schmidt")
+
+    def as_logged(h_, rec_, want_):
+        """a synthetic POSS-I header made like a real one: the plate center of Palomar log record rec_ (None: keep the
+        header's), and an OBSHA that fits the start want_ (UT), as the hour-angle check reads it"""
+        if rec_ is not None:
+            row_ = next(r_ for r_ in load_poss1_log_rows() if r_["rec"] == rec_)
+            ra_h = row_["ra"] / 15.0; hh2 = int(ra_h); mm2 = int((ra_h - hh2) * 60); ad = abs(row_["dec"])
+            h_["PLTRAH"] = hh2; h_["PLTRAM"] = mm2; h_["PLTRAS"] = ((ra_h - hh2) * 60 - mm2) * 60
+            h_["PLTDECSN"] = "-" if row_["dec"] < 0 else "+"; h_["PLTDECD"] = int(ad)
+            h_["PLTDECM"] = int((ad - int(ad)) * 60); h_["PLTDECS"] = ((ad - int(ad)) * 60 - h_["PLTDECM"]) * 60
+        h_["OBSHA"] = 0.0
+        h_["OBSHA"] = -hour_angle_diff(h_, want_) / 60.0
+        return h_
     cases = [  # header, expected start (UT), expected reportable
-        (hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P),
-         dt.datetime(1956, 5, 8, 5, 3, 24), True),  # Palomar's log: 21:04 PST on the evening of 7 May
-        (hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P),
-         dt.datetime(1954, 4, 3, 5, 48, 24), True),
-        (hdr(DATE_OBS="1954-04-02T06:65:00", EXPOSURE=12.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1029", **P),
-         dt.datetime(1954, 4, 3, 6, 38, 12), True),
-        (hdr(DATE_OBS="1958-12-10T08:20:00", EXPOSURE=45.0, REGION="XE723", PLATEID="0X", PLTLABEL="E1619", **P), None, False),
-        (hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=4.5, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), None, False),
+        (as_logged(hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P), 677,
+                   dt.datetime(1956, 5, 8, 5, 3, 12)), dt.datetime(1956, 5, 8, 5, 3, 12), True),  # Palomar's log: 21:04 PST on the evening of 7 May
+        # E1029: the log's start (22:56 PST) is 67 min from the header's; with no clock of Hill's from asteroid trails on
+        # the plate, its time cannot be confirmed (audit 4, M1); with one, it can (below)
+        (as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), 795,
+                   dt.datetime(1954, 4, 3, 5, 48, 12)), dt.datetime(1954, 4, 3, 5, 48, 12), False),
+        (as_logged(hdr(DATE_OBS="1954-04-02T06:65:00", EXPOSURE=12.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1029", **P), 795,
+                   dt.datetime(1954, 4, 3, 6, 39, 0)), dt.datetime(1954, 4, 3, 6, 39, 0), True),  # a blue plate: the written start as it stands
+        # the negative cases name the rule that must fire, so that another rule cannot pass them by itself
+        (hdr(DATE_OBS="1958-12-10T08:20:00", EXPOSURE=45.0, REGION="XE723", PLATEID="0X", PLTLABEL="E1619", **P), None, False, "POSS-I date not established"),
+        (as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=4.5, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), 795,
+                   dt.datetime(1954, 4, 3, 5, 48, 12)), None, False, "slipped decimal"),
         (hdr(DATE_OBS="1983-04-17T13:00", EXPOSURE=60.0, TELESCOP="UK Schmidt - Doubl", REGION="S789", PLATEID="024P",
              PLTLABEL="J8488"), dt.datetime(1983, 4, 17, 12, 30, 0), False),  # UK Schmidt: header time = mid-exposure
-        (hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1030", **P), None, False),
+        (as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1030", **P), 795,
+                   dt.datetime(1954, 4, 3, 5, 49, 0)), None, False, "differs from the red plate's 1029"),
         (hdr(DATE_OBS="11/03/76", UT="17:38:00.00", EXPOSURE=70.0, EPOCH=1976.1932373047, TELESCOP="UK 48-inch Schmidt",
              REGION="S134", PLATEID="0025", PLTLABEL="J 2098"), dt.datetime(1976, 3, 11, 17, 3, 0), False),
         (hdr(DATE_OBS="11/03/76", UT="17:38:00.00", EXPOSURE=70.0, EPOCH=1976.2032, TELESCOP="UK 48-inch Schmidt",
              REGION="S134", PLATEID="0025", PLTLABEL="J 2098"), None, False),  # EPOCH 3.7 days off
     ]
-    for hh_, want, rep in cases:
+    for case_ in cases:
+        hh_, want, rep = case_[:3]
+        why_ = case_[3] if len(case_) > 3 else None
         inf_ = plate_info(hh_)
-        good = (inf_["reportable"] == rep) and (want is None or abs((inf_["start"] - want).total_seconds()) < 1)
+        good = (inf_["reportable"] == rep) and (want is None or abs((inf_["start"] - want).total_seconds()) < 1) and (why_ is None or why_ in inf_["flag"])
         check(good, "header %-20s %-6s -> start %s, reportable %s %s" % (
             hh_["DATE-OBS"], hh_["PLTLABEL"], inf_["start"].isoformat(), inf_["reportable"], inf_["flag"]))
     if [x for x in cases[-1:] if "EPOCH" not in plate_info(x[0])["flag"]]:
@@ -2032,25 +2704,106 @@ def self_test():
             check(False, "%s refused" % what)
         except ValueError:
             check(True, "%s refused" % what)
-    # Hill's per-plate clock: used when the table has the plate (a blue plate takes its red partner's); a plate whose
-    # mid-exposure disagrees with Hill's time by more than 1 min is not reportable
+    # Hill's per-plate clock: used for the red plate when the table has it (its blue partner keeps the written start);
+    # a plate whose mid-exposure disagrees with Hill's time by more than 1 min is not reportable
     clk = os.path.join(tmp, "clock.csv")
     with open(clk, "w") as f:
         f.write("plate,on_line,tau_median,tau_q16,tau_q84,from_prior_centre,ut\n"
                 "XE733,1,-0.60,-1.22,0.02,0.0,1954-04-03 06:11:06.000000000\n"
                 "XE676,0,-1.11,-1.73,-0.48,0.0,1956-05-08 05:40:00.000000000\n")
     load_poss1_clock(clk)
-    ck = [(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P),
-           dt.datetime(1954, 4, 3, 5, 48, 36), True),
-          (hdr(DATE_OBS="1954-04-02T06:65:00", EXPOSURE=12.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1029", **P),
-           dt.datetime(1954, 4, 3, 6, 38, 24), True),
-          (hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P),
-           dt.datetime(1956, 5, 8, 5, 3, 5, 400000), False)]
+    ck = [(as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=45.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), 795,
+                     dt.datetime(1954, 4, 3, 5, 48, 36)), dt.datetime(1954, 4, 3, 5, 48, 36), True),
+          (as_logged(hdr(DATE_OBS="1954-04-02T06:65:00", EXPOSURE=12.0, REGION="XO733", PLATEID="A3RO", PLTLABEL="O1029", **P), 795,
+                     dt.datetime(1954, 4, 3, 6, 39, 0)), dt.datetime(1954, 4, 3, 6, 39, 0), True),
+          (as_logged(hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P), 677,
+                     dt.datetime(1956, 5, 8, 5, 3, 5, 400000)), dt.datetime(1956, 5, 8, 5, 3, 5, 400000), False)]
     for hh_, want, rep_ in ck:
         inf_ = plate_info(hh_)
-        check(abs((inf_["start"] - want).total_seconds()) < 1 and inf_["reportable"] == rep_ and "per-plate clock" in inf_["time_note"],
+        check(abs((inf_["start"] - want).total_seconds()) < 1 and inf_["reportable"] == rep_ and
+              ("no correction" if hh_["REGION"].startswith("XO") else "per-plate clock") in inf_["time_note"],
               "per-plate clock: %s %s -> start %s, reportable %s %s" % (hh_["REGION"], hh_["PLTLABEL"], inf_["start"].isoformat(),
                                                                          inf_["reportable"], inf_["flag"]))
+    # audit 4, M1: a plate in Hill's table whose exposure the log does not confirm is not reportable, unless Hill timed it
+    # from asteroid trails on it, when his plate time catches a wrong exposure (55 min instead of 45: the mid moves 5 min)
+    m1a = plate_info(as_logged(hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=50.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P), 677,
+                               dt.datetime(1956, 5, 8, 5, 3, 5, 400000)))
+    m1b = plate_info(as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=55.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), 795,
+                               dt.datetime(1954, 4, 3, 5, 48, 36)))
+    check(not m1a["reportable"] and "not tied to a Palomar log row" in m1a["flag"] and not m1b["reportable"] and "Hill's plate time" in m1b["flag"]
+          and ck[0][0] is not None and plate_info(ck[0][0])["reportable"],
+          "a plate the log does not confirm (exposure 50 min, the log's 45): not reportable (%s); one timed by Hill's trails stands, "
+          "and an exposure off by 10 min there fails his plate time (%s)" % (m1a["flag"][:60], m1b["flag"][:60]))
+    # the exception holds only when a log row of the field has the plate's number and its exposure (follow-up check,
+    # finding 3): XE733 with EXPOSURE 55 and Hill's plate time made from it stays held
+    clk55 = os.path.join(tmp, "clock55.csv")
+    with open(clk55, "w") as f:
+        f.write("plate,on_line,tau_median,tau_q16,tau_q84,from_prior_centre,ut\nXE733,1,-0.60,-1.22,0.02,0.0,1954-04-03 06:16:06.000000000\n")
+    load_poss1_clock(clk55)
+    m1c = plate_info(as_logged(hdr(DATE_OBS="1954-04-02T05:82:00", EXPOSURE=55.0, REGION="XE733", PLATEID="0EGW", PLTLABEL="E1029", **P), 795,
+                               dt.datetime(1954, 4, 3, 5, 48, 36)))
+    load_poss1_clock(clk)
+    check(not m1c["reportable"] and "not tied to a Palomar log row" in m1c["flag"] and "Hill's plate time" not in m1c["flag"],
+          "the trail-clock exception needs the log's plate number and exposure: an exposure of 55 min against the log's 45, with Hill's "
+          "time made from it, is held (%s)" % m1c["flag"][:70])
+    # an OBSHA of 'nan' is no hour angle (follow-up check, finding 6)
+    h_nan = as_logged(hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P), 677,
+                      dt.datetime(1956, 5, 8, 5, 3, 12))
+    h_nan["OBSHA"] = "nan"           # as a header string; float("nan") from it
+    check("no header hour angle" in plate_info(h_nan)["flag"], "OBSHA nan: no hour angle to check")
+    try:
+        require_target_names("()", "4197;", ["4197 Morpheus (1982 TA)"]); empty_ok = True
+    except SubjectMismatch:
+        empty_ok = False
+    check(not empty_ok, "an empty designation gives no name to check")
+    # audit 4, m1: a header without OBSHA cannot have its date and start checked
+    h_noha = as_logged(hdr(DATE_OBS="1956-05-07T05:07:00", EXPOSURE=45.0, REGION="XE676", PLATEID="0DGZ", PLTLABEL="E1600", **P), 677,
+                       dt.datetime(1956, 5, 8, 5, 3, 12))
+    del h_noha["OBSHA"]
+    i_noha = plate_info(h_noha)
+    check(not i_noha["reportable"] and "no header hour angle" in i_noha["flag"], "no OBSHA in the header: not reportable (%s)" % i_noha["flag"])
+    # the header hour angle against the written start (E1067: 19 min east at 07:24 UT on 25 May 1954)
+    C564 = dict(PLTRAH=16, PLTRAM=7, PLTRAS=8.46, PLTDECSN="+", PLTDECD=5, PLTDECM=36, PLTDECS=26.2)
+    for oh, rep_ in ((0.316667, True), (0.416667, False)):
+        inf_ = plate_info(hdr(DATE_OBS="1954-05-24T07:40:00", EXPOSURE=45.0, REGION="XE564", PLATEID="099K", PLTLABEL="E1067", OBSHA=oh, **C564, **P))
+        check(inf_["reportable"] == rep_ and (abs(inf_["hour_angle_diff_min"]) < 1.0) == rep_ and ("hour angle" in inf_["flag"]) != rep_,
+              "hour angle check: OBSHA %.0f min -> difference %+.1f min, reportable %s %s" % (oh * 60, inf_["hour_angle_diff_min"], inf_["reportable"], inf_["flag"]))
+    # a large clock offset (-3 min) can let the hour angle fit the next date too: then it cannot confirm the date, unless
+    # Hill's clock for the plate comes from asteroid trails on it
+    for on_line, rep_ in ((0, False), (2, True)):
+        ck = os.path.join(tmp, "clock_ha_%d.csv" % on_line)
+        with open(ck, "w") as f:
+            f.write("plate,on_line,tau_median,tau_q16,tau_q84,from_prior_centre,ut\nXE564,%d,-3.00,-3.3,-2.7,0.0,1954-05-25 07:43:30\n" % on_line)
+        load_poss1_clock(ck)
+        inf_ = plate_info(hdr(DATE_OBS="1954-05-24T07:40:00", EXPOSURE=45.0, REGION="XE564", PLATEID="099K", PLTLABEL="E1067", OBSHA=0.305, **C564, **P))
+        check(inf_["reportable"] == rep_ and ("cannot confirm the date" in inf_["flag"]) != rep_,
+              "hour angle and a -3 min clock, %d asteroid trails on the plate -> reportable %s %s" % (on_line, inf_["reportable"], inf_["flag"]))
+    load_poss1_clock(os.path.join(tmp, "none.csv"))
+    # southern rows: the date comes from the Palomar log; reportable once a known answer has passed (Aten, 17 Nov 2026)
+    C931 = dict(PLTRAH=21, PLTRAM=47, PLTRAS=16.7, PLTDECSN="-", PLTDECD=29, PLTDECM=25, PLTDECS=15.0)    # the log's field center, record 931
+    for hh_, want in ((as_logged(hdr(DATE_OBS="1954-09-03T05:92:00", EXPOSURE=40.0, REGION="XE931", PLATEID="A2TN", PLTLABEL="ES8", **P, **C931), None,
+                                 dt.datetime(1954, 9, 4, 5, 54, 12)), dt.datetime(1954, 9, 4, 5, 54, 12)),
+                      (as_logged(hdr(DATE_OBS="1954-09-03T06:65:00", EXPOSURE=10.0, REGION="XO931", PLATEID="A3WU", PLTLABEL="OQ08", **P, **C931), None,
+                                 dt.datetime(1954, 9, 4, 6, 39, 0)), dt.datetime(1954, 9, 4, 6, 39, 0))):
+        inf_ = plate_info(hh_)
+        check(abs((inf_["start"] - want).total_seconds()) < 1 and ("southern row" in inf_["flag"]) != SOUTH_ROWS_TESTED and "not established" not in inf_["flag"]
+              and inf_["reportable"] == SOUTH_ROWS_TESTED and "record 931" in inf_["time_note"],
+              "southern row %s -> start %s, reportable %s %s" % (hh_["PLTLABEL"], inf_["start"].isoformat(), inf_["reportable"], inf_["flag"]))
+    # the log row is tied by field and time; in the block of fields whose log record equals the DSS region, the log's
+    # plate number is one less than the label (record 866: the log's 174 is the header's E175, 22:17 PST, 45 min)
+    C866 = dict(PLTRAH=17, PLTRAM=53, PLTRAS=39.5, PLTDECSN="-", PLTDECD=24, PLTDECM=1, PLTDECS=45.0)
+    for hh_, want, rep_, what in (
+            (as_logged(hdr(DATE_OBS="1950-07-13T06:28:00", EXPOSURE=45.0, REGION="XE866", PLATEID="0B1", PLTLABEL="E175", **P, **C866), None,
+                       dt.datetime(1950, 7, 14, 6, 16, 12)), dt.datetime(1950, 7, 14, 6, 16, 12), True, "log 866"),
+            (as_logged(hdr(DATE_OBS="1950-07-13T07:17:00", EXPOSURE=12.0, REGION="XO866", PLATEID="A1", PLTLABEL="O175", **P, **C866), None,
+                       dt.datetime(1950, 7, 14, 7, 10, 0)), dt.datetime(1950, 7, 14, 7, 10, 0), True, "log 866"),
+            (hdr(DATE_OBS="1950-07-13T06:28:00", EXPOSURE=45.0, REGION="XE866", PLATEID="0B1", PLTLABEL="E176", **P, **C866), None, False, "does not fit the label"),
+            (hdr(DATE_OBS="1950-07-13T06:45:00", EXPOSURE=45.0, REGION="XE866", PLATEID="0B1", PLTLABEL="E175", **P, **C866), None, False, "not confirmed by the Palomar log"),
+            (hdr(DATE_OBS="1950-07-13T07:17:00", EXPOSURE=12.0, REGION="XO866", PLATEID="A1", PLTLABEL="O176", **P, **C866), None, False, "not confirmed by the Palomar log")):
+        inf_ = plate_info(hh_)
+        txt = inf_["time_note"] + " " + inf_["flag"]
+        check(inf_["reportable"] == rep_ and (want is None or abs((inf_["start"] - want).total_seconds()) < 1) and (what in txt or ("record 866" in txt and what == "log 866")),
+              "log tie %s %s %s -> start %s, reportable %s; %s" % (hh_["REGION"], hh_["PLTLABEL"], hh_["DATE-OBS"], inf_["start"].isoformat(), inf_["reportable"], txt[-110:]))
     badclk = os.path.join(tmp, "badclock.csv")
     with open(badclk, "w") as f:
         f.write("plate,on_line,tau_median,tau_q16,tau_q84,from_prior_centre,ut\nXE733,1,-0.60,x,0.02,0.0,1954-04-03 06:11:06\n")
@@ -2237,6 +2990,14 @@ def self_test():
     check(_is_target(dict(num="P/Echeclus", name="174P"), ck_) and _is_target(dict(num="60558", name="Echeclus"), ck_)
           and not _is_target(dict(num="P/NEAT", name="166P"), ck_),
           "the target's comet entry ('P/Echeclus 174P' for (60558) Echeclus) is the target too")
+    kc3 = [dict(dra_arcsec=5.0, ddec_arcsec=0.0, mag_g_scale=19.0, rejected="", note="") for _ in range(3)]
+    for c_, e_ in zip(kc3, (199.0, 201.0, 2000.0)):
+        known_object_verdicts([c_], [kobj("Quaoar", 0.3, -0.2, 19.0, 3.6, num="50000"),     # the target listed, as SkyBoT does
+                                     kobj("C/1954 Z9", 0.0, 0.0, 18.0, e_, cls="Comet"), kobj("2017 AA1", 0.0, 0.0, 19.0, e_)],
+                              name_keys(["Quaoar"]), 45.0, 19.0, pcov)
+    check([c_.get("known_uncertain") for c_ in kc3] == [["C/1954 Z9", "2017 AA1"], ["C/1954 Z9"], ["C/1954 Z9"]],
+          "a comet marks the sources near its path however uncertain its place; an asteroid placed worse than 200\" does not "
+          "(%s)" % [c_.get("known_uncertain") for c_ in kc3])
     kc2 = [dict(dra_arcsec=0.0, ddec_arcsec=0.0, mag_g_scale=19.0, rejected="", note="")]
     others2, target2, possible2 = known_object_verdicts(kc2, objs, name_keys(["2002 LM60"]), 45.0, 19.0, pcov)
     check(not target2 and [p_["name"] for p_ in possible2] == ["50000 Quaoar"] and not kc2[0]["rejected"],
@@ -2341,6 +3102,87 @@ def self_test():
     check("plate solution" in r_bare, "DSS: a FITS answer without a plate solution is an error, not 'no plate'")
     check(r_retry is not None and n_retry == 3 and r_err is not None and "error page" in r_err and n_err == 3,
           "DSS: an error page is asked again, and after 3 an error, never 'no plate' (%s)" % (r_err or "")[:60])
+    # ---------------- Gaia: ESA's archive first, ARI Heidelberg's copy when ESA does not answer with the table
+    tab_ = (b"source_id,ra,dec,pmra,pmdec,phot_g_mean_mag,bp_rp\r\n"
+            b"30,10.7,-20.35,,,,\r\n9,10.5,-20.25,3.5,-1.25,15.5,0.9\r\n10,10.6,-20.3,,,20.75,\r\n\r\n")
+    page_ = b"<!doctype html><html><head><title>Gaia Science Archive</title></head><body>down</body></html>"
+    other_ = b"source_id,ra,dec\n1,10.5,-20.25\n"
+    cut_ = tab_ + b"4,10.8,-20.4"                    # cut inside its last row
+    errl_ = tab_ + b"ERROR: the query was aborted\r\n"
+    nopos_ = tab_ + b"5,,,1.0,2.0,19.5,0.5\r\n"
+    noid_ = tab_ + b"x5,10.8,-20.4,1.0,2.0,19.5,0.5\r\n"
+    cr_ = tab_ + b"4,10.8\r,-20.4,,,,\r\n"            # a stray CR inside a row: the CSV reader stops
+    ESA_, ARI_ = "gea.esac.esa.int", "gaia.ari.uni-heidelberg.de"
+    down_ = RuntimeError("GET failed after 3 tries: (timed out)")
+    g = globals(); saved = (g["http_get"], dict(GAIA_ANSWERS), set(_GAIA_FAILED), g["GAIA_CAP"])
+    asked = []
+
+    def gstep_(script, fn=gaia_cone):
+        """one query with the servers answering as in script: (array or None, error text, hosts asked, queries sent,
+        tables counted by server)"""
+        def get_(url, **k_):
+            host_ = urllib.parse.urlsplit(url).hostname
+            asked.append((host_, url.split("?", 1)[1]))
+            if isinstance(script[host_], Exception):
+                raise script[host_]
+            return script[host_]
+        g["http_get"] = get_; before_ = dict(GAIA_ANSWERS)
+        try:
+            r_, e_ = fn(10.6, -20.3, 0.2), ""
+        except Exception as e:  # noqa  (any error is for the checks below to judge, not a crash)
+            r_, e_ = None, "%s: %s" % (type(e).__name__, e)
+        a_ = [h_ for h_, _ in asked]; q_ = [u_ for _, u_ in asked]; del asked[:]
+        return r_, e_, a_, q_, gaia_answers_since(before_)
+    try:
+        GAIA_ANSWERS.clear(); _GAIA_FAILED.clear()
+        s1_ = gstep_({ESA_: tab_, ARI_: down_})
+        s2_ = gstep_({ESA_: page_, ARI_: tab_}, gaia_faint_cone)
+        s3_ = gstep_({ESA_: tab_, ARI_: tab_})
+        s4_ = gstep_({ESA_: tab_, ARI_: down_})
+        s5_ = gstep_({ESA_: down_, ARI_: other_})
+        broken_ = []
+        for bad_ in (cut_, errl_, nopos_, noid_, cr_):
+            _GAIA_FAILED.clear(); broken_.append(gstep_({ESA_: bad_, ARI_: tab_}))
+        _GAIA_FAILED.clear(); s9_ = gstep_({ESA_: cut_, ARI_: errl_})
+        _GAIA_FAILED.clear(); s10_ = gstep_({ESA_: nopos_, ARI_: down_})
+        _GAIA_FAILED.clear(); gstep_({ESA_: down_, ARI_: down_})
+        s11_ = gstep_({ESA_: page_, ARI_: tab_})
+        s12_ = gstep_({ESA_: tab_, ARI_: tab_})
+        g["GAIA_CAP"] = 3; _GAIA_FAILED.clear()
+        s13_ = gstep_({ESA_: tab_, ARI_: tab_})
+        s14_ = gstep_({ESA_: page_, ARI_: tab_})
+    finally:
+        g["http_get"], g["GAIA_CAP"] = saved[0], saved[3]
+        GAIA_ANSWERS.clear(); GAIA_ANSWERS.update(saved[1]); _GAIA_FAILED.clear(); _GAIA_FAILED.update(saved[2])
+    nan_ = lambda a_: [bool(np.isnan(v_)) for v_ in a_]  # noqa: E731
+    c1_ = s1_[0]
+    check(c1_ is not None and c1_.shape == (3, 6) and np.allclose(c1_[0], [10.5, -20.25, 3.5, -1.25, 15.5, 0.9])
+          and nan_(c1_[1]) == [False, False, True, True, False, True] and nan_(c1_[2]) == [False, False, True, True, True, True]
+          and np.allclose(c1_[:, 0], [10.5, 10.6, 10.7]) and s1_[2] == [ESA_] and s1_[4] == {"ESA": 1},
+          "Gaia: ESA's table is read in numeric source_id order (empty fields nan, a blank last line passed over), counted, "
+          "and ARI is not asked %s" % (s1_[1:3],))
+    check(s2_[2] == [ESA_, ARI_] and len(set(s2_[3])) == 1 and "phot_g_mean_mag+%3E%3D+21.00" in s2_[3][0]
+          and c1_ is not None and s2_[0] is not None and np.array_equal(s2_[0], c1_, equal_nan=True) and s2_[4] == {"ARI": 1},
+          "Gaia: ESA's maintenance page sends the same query to ARI, whose table is used and counted %s" % (s2_[1:3],))
+    check(s3_[2] == [ARI_] and s4_[2] == [ARI_, ESA_] and s4_[0] is not None and s4_[4] == {"ESA": 1},
+          "Gaia: after ESA failed, ARI is asked first for the rest of the run, and ESA again when ARI fails %s" % ((s3_[2], s4_[2]),))
+    check(s5_[0] is None and s5_[2] == [ESA_, ARI_] and "ESA: GET failed" in s5_[1] and "ARI: unexpected answer" in s5_[1],
+          "Gaia: no table from either server (one down, one a table without the columns) is an error naming both")
+    check(all(r_ is not None and np.array_equal(r_, c1_, equal_nan=True) and a_ == [ESA_, ARI_] for r_, _, a_, _, _ in broken_)
+          and "ESA: line 6 has 3 fields, not 7" in s9_[1] and "ARI: line 6 has 1 fields, not 7" in s9_[1]
+          and "ESA: line 6 has no position" in s10_[1] and "source_id 'x5'" in (gaia_table(noid_.decode())[1] or "")
+          and (gaia_table(cr_.decode())[1] or "").startswith("not readable as CSV"),
+          "Gaia: a table cut inside a row, ending in an error line, with a row without position or a source_id that is "
+          "not a number, or that the CSV reader cannot read, is not used; the other server is asked (%s | %s)"
+          % (s9_[1][:90], s10_[1][:50]))
+    check(s11_[2] == [ESA_, ARI_] and s12_[2] == [ARI_],
+          "Gaia: a server that answers again is no longer asked last (%s)" % (s12_[2],))
+    check(s13_[0] is None and "row cap" in s13_[1] and s13_[2] == [ESA_] and s13_[4] == {}
+          and s14_[0] is None and "row cap" in s14_[1] and s14_[2] == [ESA_, ARI_] and s14_[4] == {},
+          "Gaia: a table at the row cap is refused from either server, not counted, and the other server is not asked "
+          "(%s, %s)" % (s13_[2], s14_[2]))
+    check(all(urllib.parse.urlsplit(u_).hostname in HOSTS for _, u_ in GAIA_TAP),
+          "Gaia: both servers are on the list of hosts the tool may ask")
     # ---------------- the JSON writer and --object
     jp = os.path.join(tmp, "nan.json")
     write_json(jp, dict(a=float("nan"), b=[float("inf"), np.float64("nan"), np.int64(5), 1.5], c=(1, "x")))
@@ -2419,12 +3261,38 @@ def self_test():
         "no-PM Gaia star %+.0f\" %+.0f\", known asteroid %+.0f\" %+.0f\"" % (OBJ + IMP + STA + NOPM + KNO))
     img1 = render(h1, np.r_[ep1[:-1, 0], o_[0], i_[0], s0[0], n_[0], k_[0]], np.r_[ep1[:-1, 1], o_[1], i_[1], s0[1], n_[1], k_[1]],
                   np.r_[ep1[:-1, 2], 18.6, 18.6, 18.9, 19.0, 18.5], flaw=(60, 150))
-    h2 = make_header(ra_c, dec_c, date="02/04/89", ut="15:10:00", exp=60.0); h2["PLATEID"] = "T2"
+    # crowded-field fallback (dev8): with a faint Gaia neighbour 2-5" from every star the normal blend test leaves no
+    # pairs; the fallback solves the plate and agrees with the normal solution; a normal plate keeps the normal rule
+    det1, _, _ = detect(img1, 4.0)
+    f_n = fit_astrometry(det1, h1, ep1, pra, pdec)
+    crng = np.random.default_rng(7); nst = len(gcat)
+    cang = crng.uniform(0, 2 * math.pi, nst); cr = crng.uniform(2.0, 5.0, nst) / 3600.0
+    comp = np.column_stack([gcat[:, 0] + cr * np.cos(cang) / math.cos(math.radians(dec_c)), gcat[:, 1] + cr * np.sin(cang),
+                            np.full(nst, np.nan), np.full(nst, np.nan), np.full(nst, 20.8)])
+    ep_c = gaia_at_epoch(np.vstack([gcat, comp]), 1954.2)
+    f_c = fit_astrometry(det1, h1, ep_c, pra, pdec)
+    strict_c = _astrometry_pairs(det1, h1, ep_c, pra, pdec, 3.0, False)
+    agree = None
+    if f_n is not None and f_c is not None:
+        # compared where the plate has stars: at every detection the normal solution used (a first version compared
+        # at points up to 300 px from the center, outside this star field of about +-115 px, and failed at 0.30")
+        ui = sorted(f_n["matched_det"]); qx_ = det1[ui, 0] - f_n["xc"]; qy_ = det1[ui, 1] - f_n["yc"]
+        Mn = design(qx_, qy_, f_n["order"]); Mc = design(qx_, qy_, f_c["order"])
+        agree = float(np.max(np.hypot(Mn @ f_n["cx"] - Mc @ f_c["cx"], Mn @ f_n["cy"] - Mc @ f_c["cy"])))
+    check(f_n is not None and f_n["crowded"] is False and (strict_c is None or len(strict_c[0]) < 6) and f_c is not None
+          and f_c["crowded"] is True and f_c["n"] >= 0.5 * f_n["n"] and agree is not None and agree < 0.1,
+          "crowded-field plate solution: used only when the normal blend test leaves too few stars, and agrees with it "
+          "(normal %s, crowded %s, largest difference %s\")" % (None if f_n is None else (f_n["n"], f_n["crowded"]),
+                                                               None if f_c is None else (f_c["n"], f_c["crowded"]),
+                                                               None if agree is None else round(agree, 3)))
+    check(ref_star_reason(24) is not None and ref_star_reason(25) is None and f_n is not None and ref_star_reason(f_n["n"]) is None,
+          "a plate solution from fewer than %d stars is not reportable (this plate: %s stars)" % (MIN_REF_STARS, None if f_n is None else f_n["n"]))
+    h2 = make_header(ra_c, dec_c, date="02/04/89", ut="15:10:00", exp=60.0); h2["PLATEID"] = "T2"; h2["EMULSION"] = "IIIaF"
     h2["AMDX3"] = 3.5; h2["AMDY3"] = -2.1  # this plate's header solution is a few arcsec off
     # and it is a POSS-II plate (telescope not known for reporting): usable only as a comparison, dated by EPOCH
     h2["TELESCOP"] = "Oschin Schmidt - D"; h2["EPOCH"] = decyear(dt.datetime(1989, 4, 2, 15, 10))
     img2 = render(h2, np.r_[ep2[:-1, 0], s0[0], nb_[0]], np.r_[ep2[:-1, 1], s0[1], nb_[1]], np.r_[ep2[:-1, 2], 18.9, 17.6])
-    h3 = make_header(ra_c, dec_c, date="15/03/54", ut="06:40:00", exp=12.0); h3["PLATEID"] = "T3"
+    h3 = make_header(ra_c, dec_c, date="15/03/54", ut="06:40:00", exp=12.0); h3["PLATEID"] = "T3"; h3["EMULSION"] = "103aO"
     o3 = sky((OBJ[0] + 0.8, OBJ[1]))  # a slow mover: 0.8" between the partner plates
     img3 = render(h3, np.r_[ep1[:-1, 0], o3[0], s0[0]], np.r_[ep1[:-1, 1], o3[1], s0[1]], np.r_[ep1[:-1, 2], 18.6, 18.9])
     out = subject_paths(tmp, "selftest")
@@ -2507,8 +3375,202 @@ def self_test():
     check(rc_.get("result") == "unique candidate within 3 sigma" and "under another name" in rc_.get("flag", "")
           and rc_.get("reportable") is False and [o_["name"] for o_ in rc_.get("known_possible_target", [])] == ["99999 Alias"],
           "the target listed by SkyBoT under a name the subject doesn't give is not rejected; the plate is flagged")
-    check("no other-date plate" not in res.get("flag", "") and "runs off" not in res.get("flag", ""),
-          "with a comparison plate and the box on the cutout, neither is flagged (%s)" % res.get("flag"))
+    check("no other-date plate to rule out" not in res.get("flag", "") and "runs off" not in res.get("flag", ""),
+          "with a comparison plate and the box on the cutout, neither the missing-plate flag nor the off-cutout flag is set")
+    # the 25-star rule applied by measure_one itself (release check, m1): the same plate solved from about 20 stars
+    rf_, _ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat[:20], known_fn=known, show=False)
+    # (the full synthetic plate is not reportable for its own reasons, so the flag is what shows the rule)
+    check("fewer than %d" % MIN_REF_STARS not in res.get("flag", "") and rf_.get("n_ref") is not None
+          and rf_["n_ref"] < MIN_REF_STARS and rf_.get("reportable") is False and "fewer than %d" % MIN_REF_STARS in rf_.get("flag", ""),
+          "a plate solved from too few stars is flagged and not reportable (full plate %s stars, flag %r; cut %s stars, "
+          "flag %r, reportable %s)" % (res.get("n_ref"), res.get("flag"), rf_.get("n_ref"), rf_.get("flag"), rf_.get("reportable")))
+    # ... and that the rule itself refuses the plate (short check of dev11, finding 2): with the plate's own time and date
+    # taken as established, the full plate is reportable and the cut one is not
+    # (from the robustness review of 27 Nov 2026, C1: a plate is reportable only when a plate of another date shows the
+    # candidate absent. On the scene's other-date plate a neighbor stands 3.2" from the object's place, so that plate
+    # cannot; the same plate without the neighbor can.)
+    cmp_files_ = [os.path.join(out, "cutouts", "poss1_red_XP000_T1__cmp_%s.fits" % sv_) for sv_ in ("poss2ukstu_red", "phase2_gsc1")]
+    rst_ = rng.bit_generator.state   # the later scenes keep the random numbers they had before this check was added
+    img2b_ = render(h2, np.r_[ep2[:-1, 0], s0[0]], np.r_[ep2[:-1, 1], s0[1]], np.r_[ep2[:-1, 2], 18.9])
+    rng.bit_generator.state = rst_
+
+    def put_cmp_(im_):
+        for f_ in cmp_files_:
+            fits.PrimaryHDU(im_, h2).writeto(f_, overwrite=True)
+    g_ = globals(); saved_pi_ = g_["plate_info"]
+    g_["plate_info"] = lambda h_, *a_, **k_: dict(saved_pi_(h_, *a_, **k_), reportable=True)
+    try:
+        rnb_, cnb_ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        put_cmp_(img2b_ + np.random.default_rng(5).normal(0.0, 600.0, img2b_.shape))   # the same plate, too shallow to tell
+        rsh_, csh_ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        # one plate shows the place empty, the other a source beside it; then only an infrared plate shows it empty
+        # (each plate under its own plate id: two files of one plate count once)
+        h2r_ = h2.copy(); h2r_["PLATEID"] = "T2R"; h2i_ = h2.copy(); h2i_["PLATEID"] = "T2I"; h2i_["EMULSION"] = "IVN"
+        h2j_ = h2.copy(); h2j_["PLATEID"] = "T2J"; h2j_["EMULSION"] = "IIIaJ"
+        fits.PrimaryHDU(img2b_, h2).writeto(cmp_files_[1], overwrite=True)
+        fits.PrimaryHDU(img2, h2r_).writeto(cmp_files_[0], overwrite=True)
+        rmix_, cmix_ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        put_cmp_(img2b_ + np.random.default_rng(5).normal(0.0, 600.0, img2b_.shape))
+        ir_file_ = cmp_files_[0].replace("poss2ukstu_red", "poss2ukstu_ir")
+        j_file_ = cmp_files_[0].replace("poss2ukstu_red", "poss2ukstu_blue")
+        fits.PrimaryHDU(img2b_, h2i_).writeto(ir_file_, overwrite=True)
+        fits.PrimaryHDU(img2b_, h2j_).writeto(j_file_, overwrite=True)
+        try:
+            rir_, cir_ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        finally:
+            os.remove(ir_file_); os.remove(j_file_)
+        # (dev20 review, M1) a source 4.5" from the object on the other-date plate only gets a note, not a hold;
+        far_ = sky((OBJ[0] + 4.5, OBJ[1]))
+        rst2_ = rng.bit_generator.state
+        img2f_ = render(h2, np.r_[ep2[:-1, 0], s0[0], far_[0]], np.r_[ep2[:-1, 1], s0[1], far_[1]], np.r_[ep2[:-1, 2], 18.9, 18.6])
+        rng.bit_generator.state = rst2_
+        put_cmp_(img2f_)
+        rfar_, _ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        put_cmp_(img2b_)
+        saved_ie_ = g_["injection_errors"]
+        g_["injection_errors"] = lambda *a__, **k__: (float("nan"), float("nan"), 0)
+        try:
+            rinj_, _ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        finally:
+            g_["injection_errors"] = saved_ie_
+        rsel_, csel_ = measure_one(dict(cfg, comparison_surveys=["poss1_blue"]), out, pl, gaia_fn=lambda ra, dec, r: gcat,
+                                   known_fn=known, show=False)
+        tgt_ = os.path.join(out, "cutouts", "poss1_red_XP000_T1__target.fits")      # a padded strip on the target cutout
+        img1p_ = img1.copy(); img1p_[:, :18] = 0.0
+        fits.PrimaryHDU(img1p_, h1).writeto(tgt_, overwrite=True)
+        try:
+            rpad_, _ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        finally:
+            fits.PrimaryHDU(img1, h1).writeto(tgt_, overwrite=True)
+        rbox_, _ = measure_one(dict(cfg, box_factor=0.9), out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        rr_, cr_ = measure_one(cfg, out, dict(pl, dra_rate=3.0, ddec_rate=-1.0), gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+        rr20_, _ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat[:20], known_fn=known, show=False)
+        # the same plate with a blank patch (one value) where the object was: no plate there, so no test
+        xd_, yd_ = dss_sky2pix(h2, np.array([rr_["best_ra"]]), np.array([rr_["best_dec"]]))
+        img2d_ = img2b_.copy()
+        img2d_[int(round(yd_[0])) - 16:int(round(yd_[0])) + 15, int(round(xd_[0])) - 16:int(round(xd_[0])) + 15] = 5000.0
+        put_cmp_(img2d_)
+        rdead_, cdead_ = measure_one(cfg, out, pl, gaia_fn=lambda ra, dec, r: gcat, known_fn=known, show=False)
+    finally:
+        g_["plate_info"] = saved_pi_
+        put_cmp_(img2)
+    verd_ = lambda cs_: sorted({t_[2] for c_ in cs_ if abs(c_["dra_arcsec"] - OBJ[0]) < 1.5 and abs(c_["ddec_arcsec"] - OBJ[1]) < 1.5  # noqa: E731
+                                for t_ in c_["static_test"]})
+    check(verd_(cnb_) == ["neighbor"] and rnb_.get("result") == "unique candidate within 3 sigma" and rnb_.get("reportable") is False
+          and (rnb_.get("flag") or "").startswith("no plate of another date in this plate's band (red) could show the candidate absent; a plate of another date shows a source beside")
+          and verd_(cr_) == ["absent"] and rr_.get("reportable") is True and not rr_.get("flag")
+          and (rr_.get("rate_ra_arcsec_h"), rr_.get("rate_dec_arcsec_h")) == (3.0, -1.0),
+          "a candidate that no other-date plate shows absent stays the candidate, flagged and not reportable; shown absent, "
+          "it is reportable (with the neighbor: %s, %r; without: %s, %r)" % (verd_(cnb_), rnb_.get("flag"), verd_(cr_), rr_.get("flag")))
+    check(verd_(csh_) and set(verd_(csh_)) <= {"too shallow", "unclear"} and rsh_.get("result") == "unique candidate within 3 sigma"
+          and rsh_.get("reportable") is False and rsh_.get("flag") == "no plate of another date in this plate's band (red) could show the candidate absent",
+          "an other-date plate too shallow to tell does not make the candidate reportable (%s, %r)" % (verd_(csh_), rsh_.get("flag")))
+    check(verd_(cdead_) == ["off"] and rdead_.get("result") == "unique candidate within 3 sigma" and rdead_.get("reportable") is False
+          and rdead_.get("flag") == "no plate of another date in this plate's band (red) could show the candidate absent",
+          "an other-date cutout that is blank at the candidate's place is no test (%s, %r)" % (verd_(cdead_), rdead_.get("flag")))
+    # (rc4 review, major) a source beside the place on one red or blue plate holds the plate back though another shows
+    # the place empty; an infrared plate alone showing it empty does not make it reportable
+    byname_ = lambda cs_: sorted({(t_[0], t_[2]) for c_ in cs_ if abs(c_["dra_arcsec"] - OBJ[0]) < 1.5 and abs(c_["ddec_arcsec"] - OBJ[1]) < 1.5  # noqa: E731
+                                  for t_ in c_["static_test"]})
+    check(byname_(cmix_) == [("phase2_gsc1", "absent"), ("poss2ukstu_red", "neighbor")] and rmix_.get("reportable") is False
+          and (rmix_.get("flag") or "").startswith("a plate of another date shows a source beside the candidate's place (poss2ukstu_red")
+          and ("poss2ukstu_ir", "absent") in byname_(cir_) and ("poss2ukstu_blue", "absent") in byname_(cir_)
+          and not any(v_ == "absent" for n_, v_ in byname_(cir_) if n_ not in ("poss2ukstu_ir", "poss2ukstu_blue"))
+          and rir_.get("reportable") is False and rir_.get("flag") == "no plate of another date in this plate's band (red) could show the candidate absent",
+          "a source beside the place on a red plate, or only an infrared and a blue plate showing it empty for a red plate: not reportable (%s, %r; %s, %r)"
+          % (byname_(cmix_), rmix_.get("flag"), byname_(cir_), rir_.get("flag")))
+    check(rinj_.get("result") == "unique candidate within 3 sigma" and rinj_.get("reportable") is False
+          and "the artificial-star errors could not be measured" in (rinj_.get("flag") or "")
+          and rr_.get("reportable") is True and "artificial-star" not in (rr_.get("flag") or ""),
+          "a plate whose artificial-star errors could not be measured is not reportable on the formal error alone (%r)" % rinj_.get("flag"))
+    check(verd_(csel_) == [] and rsel_.get("reportable") is False and verd_(cr_) == ["absent"],
+          "comparison_surveys also limits the comparison cutouts already in the folder (%s)" % verd_(csel_))
+    nf_ = rfar_.get("near_sources") or []
+    check(rfar_.get("result") == "unique candidate within 3 sigma" and rfar_.get("reportable") is True and not rfar_.get("flag")
+          and len(nf_) == 1 and abs(nf_[0][2] - 4.5) < 1.0 and "does not show near the candidate (4." in (rfar_.get("best_note") or "")
+          and rr_.get("near_sources") == [],
+          "a source 4.5\" away on a plate of another date only, as bright as the candidate, is noted for a check by hand and does "
+          "not hold the plate back (%s, %r)" % (nf_, rfar_.get("flag")))
+    # the same rule on hand-made plates (1.7"/px, a linear solution): which sources it notes
+    fl_ = dict(ra0=pra, dec0=pdec, xc=120.5, yc=120.5, order=1, cx=np.array([0.0, 1.7, 0.0]), cy=np.array([0.0, 0.0, 1.7]))
+    yy_, xx_ = np.mgrid[0:240, 0:240]
+    gs_ = lambda x_, y_, a_: a_ * np.exp(-((xx_ - (x_ - 1.0)) ** 2 + (yy_ - (y_ - 1.0)) ** 2) / (2 * 1.2 ** 2))  # noqa: E731
+    bt_ = dict(ra=pra, dec=pdec, static_test=[["poss2ukstu_red", "1989-04-02", "absent", 0.4, 10.0]])
+    def near_(d_arc, a_cmp=10.0, on_target=None, cand=0.0):
+        xs__ = 120.5 + d_arc / 1.7
+        cp__ = dict(name="poss2ukstu_red", date="1989-04-02", det=np.array([[xs__, 120.5] + [0.0] * 8]), fit=fl_,
+                    r=gs_(xs__, 120.5, a_cmp), spx=1.2, noise=1.0)
+        dt__ = [[120.5, 120.5] + [0.0] * 8] + ([[xs__ + 0.3, 120.5] + [0.0] * 8] if on_target == "detected" else [])
+        rt__ = (gs_(xs__, 120.5, 3.0) if on_target == "faint" else np.zeros((240, 240))) + gs_(120.5, 120.5, cand)
+        return sources_near(dict(bt_, x=120.5, y=120.5, amp=cand), [cp__], np.array(dt__), fl_, h1, rt__, 1.2, 1.0)
+    nr_ = [near_(5.0), near_(5.0, on_target="detected"), near_(5.0, on_target="faint"), near_(5.0, a_cmp=3.0), near_(1.0), near_(7.0),
+           near_(3.0, on_target="faint"), near_(4.3, cand=60.0), near_(4.3, on_target="faint", cand=60.0)]
+    check([len(v_) for v_ in nr_] == [1, 0, 0, 0, 0, 0, 1, 1, 0] and nr_[0][0][:3] == ["poss2ukstu_red", "1989-04-02", 5.0],
+          "noted: a source 1.5-6\" away, at least half as bright as the candidate would be, that this plate does not show "
+          "(not: one this plate shows, one too faint, one too near or too far; within 4\" the candidate's own light is no "
+          "counterpart; from 4\" its image is taken out first, so a bright candidate neither hides nor stands in for one) %s"
+          % [len(v_) for v_ in nr_])
+    # padding (one value) is no sky: not in the noise estimate, and a target cutout with a blank area is not reportable
+    dn_ = []
+    for d_, tel_ in (("02/04/77", "UK Schmidt"), ("02/04/70", "UK Schmidt"), ("02/04/80", "Palomar 48-inch Oschin Schmidt")):
+        hd_ = make_header(ra_c, dec_c, date=d_, ut="15:10:00", exp=60.0); hd_["EMULSION"] = "IIIaJ"; hd_["TELESCOP"] = tel_
+        dn_.append("implausible" in (comparison_info(hd_)["flag"] or ""))
+    check(dn_ == [False, True, True], "a 1977 UK Schmidt plate's date is plausible; a 1970 one and a 1980 POSS-II one are not (%s)" % dn_)
+    gn_ = np.random.default_rng(8).normal(0.0, 10.0, (240, 240)); pd_ = gn_.copy(); pd_[:, :120] = 0.0
+    nf0_ = forced_noise(gn_, np.zeros((0, 10)), 1.2, np.random.default_rng(1))
+    nfp_ = forced_noise(pd_, np.zeros((0, 10)), 1.2, np.random.default_rng(1))
+    dead_ = gn_.copy(); dead_[50:70, 80:100] = 7.0
+    check(abs(nfp_ / nf0_ - 1.0) < 0.25 and not blank_area(gn_) and blank_area(pd_) and blank_area(dead_) and not blank_area(gn_[:, :200] + 1e-3)
+          and blank_area(np.where(np.arange(240)[None, :] == 33, np.nan, gn_))
+          and rpad_.get("reportable") is False and "the cutout has a blank area (padding or a dead patch)" in (rpad_.get("flag") or "")
+          and "blank area" not in (rr_.get("flag") or ""),
+          "a blank area is left out of the noise (noise %.2f of the unpadded %.2f) and makes a target cutout not reportable (%r)"
+          % (nfp_, nf0_, rpad_.get("flag")))
+    st_ = lambda *v_: [["poss2ukstu_red", "1989-04-02", x_, 1.0, 9.0] for x_ in v_]  # noqa: E731
+    ir_ = lambda v_: ["poss2ukstu_ir", "1995-04-02", v_, 1.0, 9.0]  # noqa: E731
+    bl_ = lambda v_: ["phase2_gsc1", "1983-04-02", v_, 1.0, 9.0]  # noqa: E731
+    bd_ = dict(poss2ukstu_red="red", poss2ukstu_ir="ir", phase2_gsc1="blue")
+    sa_ = lambda st__, band__="red": shown_absent(st__, band__, bd_)  # noqa: E731
+    pb_ = [plate_band(fits.Header([("EMULSION", e_)] + ([("REGION", r_)] if r_ else [])))
+           for e_, r_ in (("103aE", ""), ("IIIa-F", ""), ("IIIaJ", ""), ("103aO", ""), ("IVN", ""), ("IIaD", ""), ("", "XO123"), ("", "XE001"),
+                          ("", "S724"), ("Kodak 999", "XE001"), ("TP4415", ""), ("Tech-Pan 4415", ""))]
+    flat_ = np.full((40, 40), 5000.0); live_ = flat_.copy(); live_[20, 20] += 1.0; nan_ = flat_.copy(); nan_[18, 22] = np.nan
+    check(not sa_([ir_("absent")]) and not sa_(st_("neighbor") + [ir_("absent")]) and sa_(st_("absent") + [ir_("neighbor")])
+          and not sa_([bl_("absent")]) and sa_([bl_("absent")], "blue") and not sa_(st_("absent"), "blue") and not sa_(st_("absent"), None)
+          and not shown_absent(st_("absent"), "red", {}) and not shown_absent([["odd", "1990-01-01", "absent", 0.4, 9.0]], None, dict(odd=None))
+          and pb_ == ["red", "red", "blue", "blue", "ir", "V", "blue", "red", None, None, "red", "red"]
+          and [t_[0] for t_ in source_beside(st_("absent", "neighbor") + [ir_("neighbor")])] == ["poss2ukstu_red", "poss2ukstu_ir"]
+          and [t_[0] for t_ in source_beside(st_("absent") + [ir_("neighbor")])] == ["poss2ukstu_ir"]
+          and blank_at(flat_, 20.0, 20.0) and blank_at(nan_, 20.0, 20.0) and blank_at(flat_, 80.0, 80.0) and not blank_at(live_, 18.0, 22.0)
+          and box_too_small((3.45, 3.45), dict(ra3=0.3, dec3=0.3), 1.5, 1.5) is not None and box_too_small((3.45, 3.45), dict(ra3=0.3, dec3=0.3), 0.3, 0.3) is None
+          and box_too_small((3.45, 3.45), dict(ra3=0.3, dec3=0.3), float("nan"), 0.3) is not None,
+          "only a plate in the candidate plate's own band can show it absent, and a source beside it on any plate holds it back; a blank "
+          "patch of a cutout is no empty sky; the box rule counts the candidate's own error (bands read: %s)" % pb_)
+    check(not any(sa_(st_(v_)) for v_ in ("off", "too shallow", "unclear", "neighbor", "present")) and not sa_([])
+          and not sa_(st_("off", "too shallow", "neighbor")) and sa_(st_("off", "absent", "neighbor")),
+          "only the verdict 'absent' counts as a plate of another date showing the candidate absent")
+    check(rbox_.get("result") == "unique candidate within 3 sigma" and rbox_.get("reportable") is False
+          and (rbox_.get("flag") or "").startswith("the search box (") and "smaller than 3 sigma of the candidate" in rbox_["flag"],
+          "a search box smaller than 3 sigma of the candidate is flagged and not reportable (%r)" % rbox_.get("flag"))
+    sub_ = []
+    for bad_ in (dict(designation="x", min_box_arsec=138), dict(designation="x", box_factor=0.9), dict(designation="x", box_factor=-1.5),
+                 dict(designation="x", min_box_arcsec="138"), dict(names=["x"]), dict(designation="x", surveys=["poss1_rde"]),
+                 dict(designation="x", comparison_surveys="poss2ukstu_red"), dict(designation="x", surveys=[])):
+        try:
+            check_subject(bad_); sub_.append("accepted")
+        except SubjectError as e:
+            sub_.append(str(e)[:30])
+    try:
+        ok_sub_ = check_subject(dict(designation="x", names=["x"], box_factor=1.5, min_box_arcsec=138, note="n",
+                                     surveys=["poss1_red", "poss1_blue"], comparison_surveys=list(SURVEYS))) is not None
+    except SubjectError:
+        ok_sub_ = False
+    check("accepted" not in sub_ and sub_[0].startswith("unknown setting") and ok_sub_ and len(sub_) == 8
+          and all(x_.startswith(("surveys must", "comparison_surveys must")) for x_ in sub_[5:]),
+          "a subject file with a misspelled setting or a box factor under 1 is refused (%s)" % sub_)
+    check(rr_.get("reportable") is True and rr20_.get("reportable") is False and rr20_.get("flag") == ref_star_reason(rr20_.get("n_ref")),
+          "the 25-star rule alone refuses a plate that would be reportable (full plate: reportable %s; cut plate: reportable %s, "
+          "flag %r)" % (rr_.get("reportable"), rr20_.get("reportable"), rr20_.get("flag")))
     # ---- blends: a candidate 1.05 FWHM from a brighter fixed source
     # (a) the joint fit itself, on plain images with the real scans' 3.8 px FWHM: unbiased, where a one-source fit is
     #     pulled ~2 px toward the neighbor
@@ -2584,6 +3646,19 @@ def self_test():
             h_stopped = True
         check(h_stopped and open(os.path.join(out6, "plan_status.txt")).read().startswith("INCOMPLETE"),
               "a JPL Horizons failure stops the plan as incomplete")
+        with open(os.path.join(out6, "plan_status.txt"), "w") as f:      # a finished plan, then a new one stopped part way
+            f.write("COMPLETE 2026-11-28T00:00:00Z  12 archive queries, none failed\n")
+
+        def h_stop(*a_, **k_):
+            raise KeyboardInterrupt
+        g["horizons_track"] = h_stop
+        try:
+            step_plan(dict(designation="selftest", horizons_command="x;", years=[1954, 1954], surveys=["poss1_red"]), out6)
+            i_stopped = False
+        except KeyboardInterrupt:
+            i_stopped = True
+        check(i_stopped and open(os.path.join(out6, "plan_status.txt")).read().startswith("INCOMPLETE"),
+              "a new plan stopped part way leaves the plan marked incomplete, not the earlier plan's COMPLETE")
         g["horizons_track"] = lambda *a_, **k_: [dict(t=dt.datetime(1954, 3, 10) + dt.timedelta(days=5 * j), ra=169.85,
                                                    dec=-10.95, elong=150.0) for j in range(2)]
         g["horizons_at"] = lambda *a_, **k_: dict(ra=pra, dec=pdec, dra=1.0, ddec=0.5, V=19.0, ra3=2.0, dec3=2.0, smaa=2.0,
@@ -2871,6 +3946,26 @@ def self_test():
     rt_ = [mpc_report.rms_time(dict(region=r_, clock_sigma_min=s_, clock_min=t_)) for r_, s_, t_ in (
         ("XE564", 0.42, -0.04), ("XO564", 0.42, -0.04), ("XO587", 0.30, -7.73), ("XE889", 0.6, -0.8), ("XE1", 0.0, 0.0))]
     check(rt_ == [30, 60, 470, 40, None], "rmsTime: red, the clock's uncertainty; blue, at least 60 s and the red plate's correction (%s)" % rt_)
+    # the comment lines follow this version's clock rule (blue: written start rounded, no correction; red: Hill's own
+    # clock on the start as written, or the survey median on the rounded start) and name the date's sources
+    tl_ = poss1_time_lines([
+        dict(label="E1067", region="XE564", clock_min=-0.04, clock_source="Hill 2026 per-plate clock (this plate, on_line 2)", clock_from_partner=False,
+             time_note="POSS-I: hours+hundredths, start, clock -0.04 min (...); date +1 d from Hill 2026 (Palomar log)"),
+        dict(label="E1193", region="XE704", clock_min=-0.80, clock_source="survey median", clock_from_partner=False,
+             time_note="POSS-I: hours+hundredths, start, clock -0.80 min (survey median); date +1 d from Palomar log record 1, plate 1193, tied by field and time"),
+        dict(label="O1193", region="XO704", clock_min=0.0, clock_source="written start, no correction", clock_from_partner=False, time_note="")])
+    check(tl_[0].endswith("UT date from Hill (2026) and the Palomar log.") and "on the start as written" in tl_[1]
+          and "rounded to the whole minute, clock -0.80 min (the survey median" in tl_[2]
+          and tl_[3] == "O1193: written start, rounded to the whole minute; no clock correction."
+          and not any("per-plate value" in t_ for t_ in tl_),
+          "comment lines: each plate's clock and rounding under this version's rule (%s)" % " | ".join(tl_))
+    sc_ = star_comments([dict(label="E1193", region="XE704", clock_min=-0.80, clock_source="survey median", clock_from_partner=False,
+                              time_note="; date +1 d from Hill 2026 (asteroids)", best_band="Rc", best_band_mag=18.0, best_rms_mag=0.3),
+                         dict(label="O1193", region="XO704", clock_min=0.0, clock_source="written start, no correction",
+                              clock_from_partner=False, time_note="")], "(4197) Morpheus")
+    check(any("O1193: written start, rounded" in t_ for t_ in sc_) and not any("per-plate value" in t_ for t_ in sc_)
+          and all(len(t_) <= mpc_report.MAX_COMMENT for t_ in sc_),
+          "star-mode comments: a blue plate's written start, no Hill clock claimed for it; lines of %d characters or fewer" % mpc_report.MAX_COMMENT)
 
     def prow(plate, mid, ra, dec, region, label, mag, rep=True):
         return dict(plate=plate, status="ok", reportable=rep, mpc="261", mid=mid, best_ra=ra, best_dec=dec, best_sig_ra=0.21,
@@ -2889,6 +3984,65 @@ def self_test():
                   prow("poss1_blue_XO741_H", "1954-12-21T01:30:00", 170.1, -10.1, "XO741", "O1302", 18.0)]
     kn_, hn_ = mpc_report.select_rows(two_nights)
     check(not kn_ and len(hn_) == 2, "positions 11.8 h apart on two Palomar nights are two single positions, held back")
+    # the two positions of a night must agree with each other (robustness review of 27 Nov 2026, star M1)
+    off_ = lambda r_, dra_, ddec_: dict(r_, best_dra=dra_, best_ddec=ddec_)  # noqa: E731
+    lim_ = 3.0 * math.hypot(0.21, 0.21)
+    pk_, ph_ = mpc_report.select_rows([off_(rows_[0], 0.30, -0.10), off_(rows_[1], 0.30 - (lim_ - 0.02), -0.10)])
+    pk2_, ph2_ = mpc_report.select_rows([off_(rows_[0], 0.30, -0.10), off_(rows_[1], 0.30 - (lim_ + 0.02), -0.10)])
+    pk3_, ph3_ = mpc_report.select_rows([off_(rows_[0], 150.0, 0.0), off_(rows_[1], -150.0, 0.0)])
+    pk4_, _ = mpc_report.select_rows([off_(rows_[0], 0.0, 0.0), off_(rows_[1], 0.0, 3.0 * math.hypot(0.16, 0.16) + 0.02)])
+    pr_ = lambda r_, e_: dict(r_, pred_ra=r_["best_ra"] - e_ / 3600.0 / math.cos(math.radians(r_["best_dec"])), pred_dec=r_["best_dec"])  # noqa: E731
+    pk5_, _ = mpc_report.select_rows([pr_(rows_[0], 0.3), pr_(rows_[1], 0.5)])
+    pk6_, ph6_ = mpc_report.select_rows([pr_(rows_[0], 150.0), pr_(rows_[1], -150.0)])
+    pk7_, ph7_ = mpc_report.select_rows([rows_[0], dict(rows_[0]), dict(rows_[1], best_ra=None)])
+    third_ = prow("poss1_red_XE736_E", "1954-04-03T07:20:00", 169.4785, -10.8033, "XE736", "E1031", 18.3)
+    pk8_, ph8_ = mpc_report.select_rows([off_(rows_[0], 0.3, -0.1), off_(rows_[1], 0.3, -0.1), off_(third_, 9.0, -0.1)])
+    pk9_, _ = mpc_report.select_rows([off_(rows_[0], 0.3, -0.1), off_(rows_[1], 0.3, -0.1), off_(third_, 0.2, 0.0)])
+    # the clock: an object moving east at 40"/h on plates with clocks good to 0.6 min adds 0.4" a plate in RA, none in Dec
+    fast_ = lambda r_, dra_, ddec_=0.0: dict(off_(r_, dra_, ddec_), rate_arcsec_h=40.0, rate_ra_arcsec_h=40.0, rate_dec_arcsec_h=0.0,  # noqa: E731
+                                             clock_sigma_min=0.6)
+    limc_ = 3.0 * math.sqrt(2 * 0.21 ** 2 + 2 * 0.4 ** 2)
+    pk10_, _ = mpc_report.select_rows([fast_(rows_[0], 0.0), fast_(rows_[1], limc_ - 0.05)])
+    pk11_, _ = mpc_report.select_rows([fast_(rows_[0], 0.0), fast_(rows_[1], limc_ + 0.05)])
+    pk12_, _ = mpc_report.select_rows([fast_(rows_[0], 0.0), fast_(rows_[1], 0.0, 3.0 * math.hypot(0.16, 0.16) + 0.05)])
+    pk13_, _ = mpc_report.select_rows([dict(fast_(r_, d_), rate_ra_arcsec_h=None) for r_, d_ in ((rows_[0], 0.0), (rows_[1], lim_ + 0.05))])
+    dz_ = mpc_report.plate_row(dict(rows_[0], best_dec=-0.0000001), "123456", "")["dec"]
+    prd_ = lambda r_, n_: dict(r_, pred_ra=r_["best_ra"], pred_dec=r_["best_dec"] - n_ / 3600.0)  # noqa: E731
+    limd_ = 3.0 * math.hypot(0.16, 0.16)
+    pk14_, _ = mpc_report.select_rows([prd_(rows_[0], 0.0), prd_(rows_[1], limd_ - 0.02)])
+    pk15_, _ = mpc_report.select_rows([prd_(rows_[0], 0.0), prd_(rows_[1], limd_ + 0.02)])
+    at0_ = lambda r_, ra_, e_: dict(r_, best_ra=ra_, best_dec=0.0, pred_ra=(ra_ - e_ / 3600.0) % 360.0, pred_dec=0.0)  # noqa: E731
+    pk16_, _ = mpc_report.select_rows([at0_(rows_[0], 0.00005, 0.3), at0_(rows_[1], 359.99995, 0.5)])     # the predictions on the other side of 0h
+    pk17_, _ = mpc_report.select_rows([at0_(rows_[0], 0.00005, 0.3), at0_(rows_[1], 359.99995, 0.3 + lim_ + 0.05)])
+    pk18_, ph18_ = mpc_report.select_rows([rows_[0], dict(rows_[1], best_sig_ra=float("nan"))])
+    check(len(pk_) == 2 and not ph_ and not pk2_ and len(ph2_) == 2 and "disagree" in ph2_[0][1] and not pk3_ and len(ph3_) == 2
+          and not pk4_ and len(pk5_) == 2 and not pk6_ and len(ph6_) == 2 and not pk7_ and len(ph7_) == 1
+          and not pk8_ and len(ph8_) == 3 and len(pk9_) == 3 and limc_ > lim_ + 0.5 and len(pk10_) == 2 and not pk11_ and not pk12_
+          and not pk13_ and dz_ == "0.000000" and len(pk14_) == 2 and not pk15_ and len(pk16_) == 2 and not pk17_
+          and not pk18_ and len(ph18_) == 2 and "its position error is not a number" in [w_ for _, w_ in ph18_],
+          "report: a night whose two positions differ by more than 3 sigma, after the predicted motion, is held back (%s)"
+          % (ph2_[0][1][:60] if ph2_ else None))
+    fm_ = [mpc_report.plate_row(dict(rows_[0], best_ra=ra_, best_sig_ra=sg_), "123456", "")[k_]
+           for ra_, sg_, k_ in ((359.9999996, 0.21, "ra"), (-0.0000001, 0.21, "ra"), (0.0000004, 0.21, "ra"), (169.5, 0.004, "rmsRA"))]
+    check(fm_ == ["0.000000", "0.000000", "0.000000", "0.01"], "report: RA is never written as 360.000000 or -0.000000, an error never as 0.00 (%s)" % fm_)
+    # the shipped tables are checked before use (robustness review, C2)
+    tb_ = []
+    for nm_ in sorted(TABLE_SHA256):
+        raw_ = open(table_path(nm_), "rb").read()
+        cut_p_, crlf_p_ = os.path.join(tmp, "cut_" + nm_), os.path.join(tmp, "crlf_" + nm_)
+        cr_p_, bom_p_ = os.path.join(tmp, "cr_" + nm_), os.path.join(tmp, "bom_" + nm_)
+        lf_ = raw_.replace(b"\r\n", b"\n")
+        open(cut_p_, "wb").write(raw_[:len(raw_) // 2]); open(crlf_p_, "wb").write(lf_.replace(b"\n", b"\r\n"))
+        open(cr_p_, "wb").write(lf_.replace(b"\n", b"\r")); open(bom_p_, "wb").write(b"\xef\xbb\xbf" + raw_)
+        for what_, p_ in (("cut", cut_p_), ("missing", os.path.join(tmp, "none_" + nm_)), ("crlf", crlf_p_), ("cr", cr_p_), ("bom", bom_p_),
+                          ("shipped", None)):
+            try:
+                checked_table(nm_, p_); tb_.append((what_, "ok"))
+            except TableError as e:
+                tb_.append((what_, "refused: " + ("missing" if "is missing" in str(e) else "changed")))
+    check(tb_ == [("cut", "refused: changed"), ("missing", "refused: missing"), ("crlf", "ok"), ("cr", "ok"), ("bom", "refused: changed"),
+                  ("shipped", "ok")] * 3,
+          "a shipped table that is cut short or missing is refused; other line ends are not a change (%s)" % tb_[:4])
     try:
         mpc_report.write_report([dict(rows_[0], label="E1@29"), rows_[1]], "123456 (2001 AB12)", S_ok, VERSION,
                                 os.path.join(tmp, "report_at.psv")); guard_ = "written"
@@ -3023,10 +4177,10 @@ def main():
             settings = mpc_report.read_settings(a.ades)
         except mpc_report.SettingsError as e:
             ap.error(str(e))
-    missing = [table_path(n) for n in HILL_TABLES if not os.path.exists(table_path(n))]
-    if missing:
-        sys.exit("D. Hill's POSS-I tables are missing (they ship with this tool in targets/precovery/): %s"
-                 % ", ".join(os.path.normpath(m) for m in missing))
+    try:
+        check_tables()
+    except TableError as e:
+        sys.exit("STOPPED: %s" % e)
     if a.probe:
         for sv in SURVEYS:
             try:
@@ -3064,7 +4218,10 @@ def main():
         if a.years or a.surveys:
             ap.error("--years and --surveys go with --object; a subject file sets them itself")
         sf = a.subject if a.subject.endswith(".json") else os.path.join(a.root, "targets", "precovery", a.subject + ".json")
-        cfg = json.load(open(sf))
+        try:
+            cfg = check_subject(json.load(open(sf)))
+        except (SubjectError, ValueError, OSError) as e:
+            sys.exit("STOPPED: subject file %s: %s" % (sf, e))
         name = os.path.splitext(os.path.basename(sf))[0]
         out = subject_paths(a.root, name)
     log("precovery.py %s  subject %s  -> %s" % (VERSION, cfg["designation"], out))
